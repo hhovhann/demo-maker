@@ -45,9 +45,7 @@ def check(source: str | Path, out: str | Path = "demo-out", allow_commands: bool
     demo = load(source)
     commands.allow(demo, allow_commands)
     out, clips = Path(out).expanduser().resolve(), voice.estimate(demo)
-    pictures = out / f"{demo.name}-check"
-    shutil.rmtree(pictures, ignore_errors=True)
-    pictures.mkdir(parents=True)
+    pictures = knowledge.picture_folder(out / f"{demo.name}-check")
     with tempfile.TemporaryDirectory(prefix="demo-maker-") as work:
         recording = _play(demo, clips, Path(work), out, film=False)
         for picture in recording.pictures.values():

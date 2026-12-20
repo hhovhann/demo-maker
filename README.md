@@ -96,7 +96,8 @@ From Python: `from demo_maker import make; make("demo.yaml", to=["video"], out="
 
 ## Safety
 
-- **Commands:** a demo file can start programs on your computer. demo-maker lists them and refuses, until you read them and add `--allow-commands`. Read a demo file from somebody else like a script.
+- **Commands:** a demo file can start programs on your computer. demo-maker lists them and refuses, until you read them and add `--allow-commands`. Read a demo file from somebody else like a script: also without that flag, it can open every page and file that you can, and send your `DEMO_` values to a page.
+- **The browser** runs with its sandbox, and the security policy of a page stays on. Some containers and CI machines cannot run the sandbox. There, and only for pages that you trust, set `DEMO_MAKER_NO_SANDBOX=1`.
 - **Secrets:** write `${DEMO_PASSWORD}` in place of a password. It is read from the environment, and only names with `DEMO_` are. Use a password field: text in a normal field can be seen in the video.
 - **Before you share:** look at the video and the pictures. demo-maker writes `~` for your home folder in a terminal, but it cannot know what else is private.
 

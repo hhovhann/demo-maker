@@ -45,6 +45,7 @@ scenes:
 | `choose: {from: <target>, option: ...}` | Chooses from a list |
 | `press: <key>` | Presses a key, like `Enter` |
 | `scroll: <target>` | Scrolls to a text or a selector |
+| `click` on something that asks "Are you sure?" | The question is answered with yes. Use an application with made-up data |
 | `wait: <text or seconds>` | Waits for a text, up to four minutes. A long wait is cut out of the video |
 | `expect: <text>` | The demo fails when a viewer cannot read this text on the screen now |
 | `card: {title, kicker, text, lines: [...]}` | A card. The lines appear one by one |

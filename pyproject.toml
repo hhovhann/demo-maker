@@ -30,7 +30,10 @@ packages = ["src/demo_maker"]
 line-length = 160
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "C90"]
+select = ["E", "F", "W", "I", "B", "UP", "C90", "S101"]  # S101: python -O removes an assert, so no check of the program is one
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from . import voice
 from .captions import Caption
 from .demo import Demo, DemoError
-from .screen import ASSETS, BAR, HEIGHT, WIDTH, Recording
+from .screen import ASSETS, BAR, HEIGHT, WIDTH, Recording, launch
 
 PICTURES_A_SECOND = 30
 DRIFT = 2.0  # seconds that the film may differ from the clock: more, and the voice does not fit the picture
@@ -55,7 +55,7 @@ def _frames(demo: Demo, recording: Recording, lines: list[Caption], folder: Path
     times = sorted({0.0, recording.seconds, *(m[0] for m in recording.marks), *(t for c in lines for t in (c.start, c.end))})
     made, listed = {}, []
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT})
         page.goto((ASSETS / "frame.html").as_uri())
         for start, end in zip(times, times[1:], strict=False):

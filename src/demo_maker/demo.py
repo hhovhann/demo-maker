@@ -13,6 +13,17 @@ class DemoError(Exception):
     """Something the author of the demo can repair. The message says what and where."""
 
 
+def need(condition: object, message: str) -> None:
+    """A check that stays when Python runs with -O. An assert would be gone."""
+    if not condition:
+        raise DemoError(message)
+
+
+def visible(text: str) -> str:
+    """Text for a terminal. Characters that could move, hide or reverse other text are written out, like \\x1b."""
+    return "".join(c if c.isprintable() or c == "\n" else c.encode("unicode_escape").decode() for c in text)
+
+
 @dataclass(frozen=True)
 class Action:
     kind: str

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import maker, voice
-from .demo import DemoError
+from .demo import DemoError, visible
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 STARTER, GUIDE, SKILL = ASSETS / "starter.yaml", ASSETS / "guide.md", ASSETS / "SKILL.md"
@@ -16,7 +16,7 @@ def main(arguments: list[str] | None = None) -> int:
     try:
         return given.run(given)
     except DemoError as e:
-        print(f"demo-maker: {e}", file=sys.stderr)
+        print(f"demo-maker: {visible(str(e))}", file=sys.stderr)
         return 1
 
 

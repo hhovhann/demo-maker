@@ -12,7 +12,7 @@ from playwright.sync_api import Error as BrowserError
 from playwright.sync_api import Locator, Page, sync_playwright
 
 from . import commands
-from .demo import Action, Demo, DemoError, Step
+from .demo import Action, Demo, DemoError, Step, need
 from .voice import Clip
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -63,12 +63,24 @@ class Clock:
             self.cuts.append((begin + 0.3, self.raw() - 0.3))
 
 
+def launch(playwright):
+    """A browser with its sandbox, so that a bad page cannot reach the computer. Playwright leaves it off, and some containers cannot have it."""
+    sandbox = os.environ.get("DEMO_MAKER_NO_SANDBOX", "") != "1"
+    try:
+        return playwright.chromium.launch(chromium_sandbox=sandbox)
+    except BrowserError as e:
+        if "Executable doesn't exist" in str(e):
+            raise DemoError("the browser is not installed. Run: demo-maker setup") from e
+        hint = ". If this computer cannot run the browser's sandbox (some containers and CI), and you trust the pages: DEMO_MAKER_NO_SANDBOX=1"
+        raise DemoError(f"the browser does not start: {str(e).splitlines()[0]}{hint if sandbox else ''}") from e
+
+
 def play(demo: Demo, clips: dict[str, Clip], folder: Path, film: bool) -> Recording:
     """Plays the demo. With film it runs at the speed of the voice and is recorded, without it runs fast. Pictures of each step come from both."""
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         record = {"record_video_dir": str(folder), "record_video_size": VIEW} if film else {"reduced_motion": "reduce"}
-        context = browser.new_context(viewport=VIEW, bypass_csp=True, **record)
+        context = browser.new_context(viewport=VIEW, **record)
         context.add_init_script(path=ASSETS / "touch.js")
         page = context.new_page()
         player = Player(page, demo, clips, folder, fast=not film)
@@ -96,7 +108,7 @@ class Player:
             for step in scene.steps:
                 try:
                     self.step(number, step)
-                except (BrowserError, AssertionError, DemoError) as e:
+                except (BrowserError, DemoError) as e:
                     raise DemoError(f"step {step.id} ({step.say[:60]}): {str(e).splitlines()[0] if isinstance(e, BrowserError) else e}") from e
                 print(f"step {step.id}: ok", file=sys.stderr, flush=True)
             self.clock.nap(0.5)
@@ -147,7 +159,7 @@ class Player:
     def open(self, target: str) -> None:
         if "://" not in target:
             file = (self.demo.folder / target).resolve()
-            assert file.exists(), f"there is no file {file}"
+            need(file.exists(), f"there is no file {file}")
             target = file.as_uri()
         with self.clock.hidden():
             self.page.goto(target, wait_until="load", timeout=60_000)
@@ -201,14 +213,14 @@ class Player:
         try:
             self.page.wait_for_function("t => window.__touch.visible(t) === ''", arg=text, timeout=PATIENCE * 1000)
         except BrowserError:
-            raise AssertionError(f"a viewer cannot read {text!r}: it {self.page.evaluate('t => window.__touch.visible(t)', text)}") from None
+            raise DemoError(f"a viewer cannot read {text!r}: it {self.page.evaluate('t => window.__touch.visible(t)', text)}") from None
 
     def has(self, text: str, seconds: float | None = None) -> None:
         """The text is in the page, perhaps not in view yet."""
         try:
             self.page.wait_for_function("t => window.__touch && window.__touch.there(t)", arg=text, timeout=(seconds or PATIENCE) * 1000, polling=200)
         except BrowserError:
-            raise AssertionError(f"{text!r} is not on the page {self.page.url}") from None
+            raise DemoError(f"{text!r} is not on the page {self.page.url}") from None
 
     def find(self, target: str, writable: bool = False) -> Locator:
         """A CSS selector, or the words that a person sees. The exact words win over a part of them."""
@@ -224,7 +236,7 @@ class Player:
                     if seen.count():
                         return seen
             time.sleep(0.1)
-        raise AssertionError(f"there is no {'field' if writable else 'button, link or text'} {target!r} on {self.page.url}")
+        raise DemoError(f"there is no {'field' if writable else 'button, link or text'} {target!r} on {self.page.url}")
 
     def glide(self, found: Locator) -> None:
         found.scroll_into_view_if_needed(timeout=PATIENCE * 1000)
@@ -242,7 +254,7 @@ class Player:
         if not self.page.url.startswith(STAGE):
             self.page.goto(STAGE)
         scale = self.page.evaluate("([k, v]) => window.stage.show(k, v)", [kind, value])
-        assert scale >= SMALLEST, f"there is too much on this {kind}: it would be shrunk to {scale:.0%}. Use two steps"
+        need(scale >= SMALLEST, f"there is too much on this {kind}: it would be shrunk to {scale:.0%}. Use two steps")
 
     def card(self, value: dict) -> None:
         self.stage("card", value)
@@ -265,7 +277,7 @@ class Player:
         with self.clock.hidden():
             code, output = commands.run(value["run"], self.demo.folder, value.get("seconds", 300))
         lines = clean(output).splitlines()
-        assert bool(code) == value.get("fails", False), f"`{value['run']}` ended with {code}. Its last lines:\n" + "\n".join(lines[-8:])
+        need(bool(code) == value.get("fails", False), f"`{value['run']}` ended with {code}. Its last lines:\n" + "\n".join(lines[-8:]))
         shown = "\n".join(lines[-value.get("lines", TERMINAL_LINES):])
         self.stage("terminal", {"run": value["run"], "output": shown})
         self.result.printed.setdefault(step.id, []).append((value["run"], shown))
@@ -280,7 +292,7 @@ def is_selector(target: str) -> bool:
 def from_environment(text: str) -> str:
     """${DEMO_PASSWORD} keeps a secret out of the demo file. Only names with DEMO_, so that a file from somebody else cannot read the others."""
     def value(found: re.Match) -> str:
-        assert found[1] in os.environ, f"the environment has no {found[1]}"
+        need(found[1] in os.environ, f"the environment has no {found[1]}")
         return os.environ[found[1]]
     return re.sub(r"\$\{(DEMO_\w+)\}", value, text)
 

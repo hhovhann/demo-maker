@@ -9,9 +9,7 @@ from .screen import Recording, is_selector
 
 
 def write(demo: Demo, recording: Recording, target: Path) -> list[Path]:
-    images = target.with_name(f"{target.stem}-images")
-    shutil.rmtree(images, ignore_errors=True)  # our own folder of an earlier run: a step that is gone leaves no picture behind
-    images.mkdir(parents=True)
+    images = picture_folder(target.with_name(f"{target.stem}-images"))
     parts, seen, kept = [f"# {escape(demo.title)}"], None, []
     for scene in demo.scenes:
         parts.append(f"## {escape(scene.title)}")
@@ -27,6 +25,15 @@ def write(demo: Demo, recording: Recording, target: Path) -> list[Path]:
     return kept
 
 
+def picture_folder(folder: Path) -> Path:
+    """A folder for the pictures of the steps. Those of an earlier run go, everything else in it belongs to the user."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for file in folder.iterdir():
+        if re.fullmatch(r"\d+\.\d+\.png", file.name):
+            file.unlink()
+    return folder
+
+
 def _to_do(step: Step, recording: Recording) -> list[str]:
     said = [words for a in step.actions if (words := in_words(a))]
     parts = ["\n".join(f"{n}. {words}" for n, words in enumerate(said, 1))] if said else []
@@ -36,8 +43,9 @@ def _to_do(step: Step, recording: Recording) -> list[str]:
         if action.kind == "flow":
             parts.append(" → ".join(escape(b) for b in action.value["boxes"]))
     for command, output in recording.printed.get(step.id, []):
-        fence = "`" * max(3, 1 + max((len(t) for t in re.findall(r"`+", output)), default=0))
-        parts.append(f"{fence}console\n$ {command}\n{output}\n{fence}")
+        shown = f"$ {command}\n{output}"
+        fence = "`" * max(3, 1 + max((len(t) for t in re.findall(r"`+", shown)), default=0))
+        parts.append(f"{fence}console\n{shown}\n{fence}")
     return parts
 
 
