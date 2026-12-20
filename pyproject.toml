@@ -1,0 +1,36 @@
+[project]
+name = "demo-maker"
+version = "0.1.0"
+description = "Turns one demo file into a narrated video, an audio track and a Markdown page, and proves that the screen shows what the voice says"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "playwright==1.64.0",
+    "kokoro-onnx==0.6.1",
+    "soundfile==0.14.0",
+    "numpy==2.5.4",
+    "pyyaml>=6.0.2,<7",
+]
+
+[project.scripts]
+demo-maker = "demo_maker.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.4,<10", "ruff>=0.14,<1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/demo_maker"]
+
+[tool.ruff]
+line-length = 160
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C90"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

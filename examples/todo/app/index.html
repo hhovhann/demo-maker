@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Todo list</title>
+<style>
+  body { margin:0; background:#f4f5fb; color:#1c2340; font:18px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif }
+  header { position:sticky; top:0; padding:18px 32px; background:#fff; border-bottom:1px solid #dfe3f2; font-weight:700 }
+  main { max-width:640px; margin:36px auto; padding:0 16px } form { display:flex; gap:10px }
+  input[type=text] { flex:1; padding:12px 14px; font:inherit; border:1px solid #b9c0dc; border-radius:10px } button { padding:12px 20px; font:inherit; font-weight:600; color:#fff; background:#4338ca; border:0; border-radius:10px; cursor:pointer }
+  label.name { position:absolute; left:-9999px } ul { padding:0; list-style:none } li { margin:10px 0; padding:14px 16px; background:#fff; border:1px solid #dfe3f2; border-radius:10px }
+  li label { display:flex; gap:12px; cursor:pointer } input[type=checkbox] { width:20px; height:20px } li.done span { color:#5b6488; text-decoration:line-through } #error { color:#b91c1c; min-height:27px }
+</style></head>
+<body><header>Todo list</header><main>
+  <form><label class="name" for="task">New task</label><input id="task" type="text" placeholder="What has to be done?"><button>Add</button></form>
+  <p id="error" role="alert"></p><p id="left">Nothing to do</p><ul></ul></main>
+<script>
+  const task = document.getElementById('task'), list = document.querySelector('ul'), error = document.getElementById('error');
+  const count = () => { const n = list.querySelectorAll('li:not(.done)').length; document.getElementById('left').textContent = n ? `${n} left to do` : 'Nothing to do'; };
+  document.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    error.textContent = task.value.trim() ? '' : 'Please write a task first';
+    if (!task.value.trim()) return;
+    const li = document.createElement('li'), label = document.createElement('label'), box = document.createElement('input'), text = document.createElement('span');
+    box.type = 'checkbox'; text.textContent = task.value; task.value = '';
+    box.onchange = () => { li.classList.toggle('done', box.checked); count(); };
+    label.append(box, text); li.append(label); list.append(li); count();
+  };
+</script></body></html>

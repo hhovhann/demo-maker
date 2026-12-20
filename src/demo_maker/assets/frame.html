@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Frame</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; width:1280px; height:720px; background:#000; overflow:hidden; color:#fff; font:600 14px/1 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --c:#4f46e5 }
+  body.live { --c:#15803d }
+  #bar, #band { position:absolute; left:0; right:0; display:flex; align-items:center; background:linear-gradient(90deg,#0a0f1f,#121b36); white-space:nowrap }
+  #bar { top:0; height:46px; gap:14px; padding:0 14px 0 8px }
+  #place { padding:9px 13px; border-radius:9px; background:var(--c); max-width:420px; overflow:hidden; text-overflow:ellipsis } #place small { font-size:12px; font-weight:500; opacity:.88; margin-left:6px }
+  #count { color:#8f9dc2; font-size:12px; letter-spacing:.08em } #scene { overflow:hidden; text-overflow:ellipsis; line-height:1.3 }
+  #progress { margin-left:auto; display:flex; gap:3px } #progress i { width:13px; height:5px; border-radius:3px; background:#28324f } #progress i.done { background:#56648c } #progress i.on { background:var(--c) }
+  #title { max-width:340px; overflow:hidden; text-overflow:ellipsis; line-height:1.3; font-weight:700 }
+  #band { bottom:0; height:50px; justify-content:center; border-top:2px solid var(--c) } #caption { font-size:19.5px; line-height:1.3 }
+</style></head>
+<body><div id="bar"><span id="place"></span><span id="count"></span><span id="scene"></span><span id="progress"></span><span id="title"></span></div><div id="band"><span id="caption"></span></div>
+<script>
+  const el = id => document.getElementById(id);
+  window.frame = ({title, place, tag, number, total, scene, caption}) => {
+    document.body.className = tag === 'live' || tag === 'real output' ? 'live' : '';
+    el('place').textContent = place;
+    const small = document.createElement('small');
+    small.textContent = tag;
+    el('place').append(small);
+    el('count').textContent = `${String(number).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    el('scene').textContent = scene;
+    el('title').textContent = title;
+    el('progress').replaceChildren(...(total > 20 ? [] : Array.from({length: total}, (_, i) => Object.assign(document.createElement('i'), {className: i + 1 < number ? 'done' : i + 1 === number ? 'on' : ''}))));
+    const c = el('caption');
+    c.style.fontSize = '';
+    c.textContent = caption;
+    const room = 1232 / c.getBoundingClientRect().width;
+    if (room < 1) c.style.fontSize = `${19.5 * room}px`;  // wide letters get smaller, nothing is cut off
+  };
+</script></body></html>

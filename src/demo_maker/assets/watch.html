@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><!-- TITLE --></title>
+<style>
+  body { margin:0; background:#0b1124; color:#e8ecf8; font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; max-width:1500px; margin:0 auto; padding:24px }
+  video { width:100%; border-radius:14px; background:#000 } h1 { font-size:26px; margin:0 0 14px }
+  button { display:block; width:100%; text-align:left; margin:0 0 6px; padding:10px 12px; font:inherit; color:inherit; background:#131c3a; border:1px solid #33406b; border-radius:10px; cursor:pointer }
+  button:hover { border-color:#60a5fa } button.now { background:#1e3a8a; border-color:#60a5fa } button b { color:#b3bddb; margin-right:8px } button:focus-visible { outline:3px solid #fcd34d }
+  @media (max-width:900px) { main { grid-template-columns:1fr } }
+</style></head>
+<body><main><div><h1><!-- TITLE --></h1><video id="v" controls preload="metadata" src="<!-- VIDEO -->"></video></div><nav aria-label="Scenes"><!-- SCENES --></nav></main>
+<script>
+  const v = document.getElementById('v'), all = [...document.querySelectorAll('button')];
+  all.forEach(b => b.onclick = () => { v.currentTime = +b.dataset.t; v.play(); });
+  v.ontimeupdate = () => { const now = all.filter(b => +b.dataset.t <= v.currentTime + .2).pop(); all.forEach(b => b.classList.toggle('now', b === now)); };
+</script></body></html>

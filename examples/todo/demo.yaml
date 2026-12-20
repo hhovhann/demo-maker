@@ -1,0 +1,36 @@
+title: Todo list
+
+scenes:
+  - title: The problem
+    steps:
+      - say: We all forget things. This small page remembers them.
+        do:
+          - card: {kicker: Example, title: Todo list, text: A small page that remembers}
+
+  - title: See it run
+    steps:
+      - say: I write the first task, and add it.
+        do:
+          - open: app/index.html
+          - type: {into: New task, text: Buy milk}
+          - click: Add
+          - expect: 1 left to do
+      - say: Then a second one.
+        do:
+          - type: {into: New task, text: Call Anna}
+          - press: Enter
+          - expect: 2 left to do
+      - say: The milk is done. One task is left.
+        do:
+          - click: Buy milk
+          - expect: 1 left to do
+      - say: And an empty task? The page says no.
+        do:
+          - click: Add
+          - expect: Please write a task first
+
+  - title: How it works
+    steps:
+      - say: Everything happens in the browser. Nothing is sent anywhere.
+        do:
+          - flow: {title: How it works, boxes: ["You: write a task", "The page: checks it", "The list: shows it"], highlight: [2, 3]}

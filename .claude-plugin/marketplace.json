@@ -1,0 +1,12 @@
+{
+  "name": "demo-maker",
+  "description": "demo-maker: narrated demos from one file",
+  "owner": { "name": "hhovhann" },
+  "plugins": [
+    {
+      "name": "demo-maker",
+      "source": "./",
+      "description": "Makes a narrated demo video, an audio track or a Markdown page of an application, a command-line tool, one change or a text"
+    }
+  ]
+}

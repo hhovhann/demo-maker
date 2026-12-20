@@ -1,0 +1,38 @@
+# A demo: what the voice says, and what happens on the screen meanwhile.
+# Try it:   demo-maker check demo.yaml
+# Make it:  demo-maker make demo.yaml --to video audio md
+title: My application
+
+# Starts your application for the recording and stops it after. Needs --allow-commands.
+# Without this part, the application has to run already.
+# app:
+#   start: docker compose up
+#   ready: http://localhost:8080
+#   stop: docker compose down
+
+scenes:
+  - title: The problem
+    steps:
+      - say: This is my application. It solves one problem.
+        do:
+          - card: {title: My application, text: What it does in one sentence}
+
+      - say: This is how it works. A person sends a request, the application checks it, and saves it.
+        do:
+          - flow: {title: How it works, boxes: ["Person: sends a request", "Application: checks it", "Database: keeps it"], highlight: [2]}
+
+  - title: See it run
+    steps:
+      - say: This is a real page.
+        do:
+          - open: https://example.com
+          - expect: Example Domain
+
+      # More actions:
+      #   - click: Save                                  the words on a button or link, or a CSS selector like "#save"
+      #   - type: {into: Name, text: Anna}               ${DEMO_PASSWORD} is read from the environment
+      #   - choose: {from: Country, option: Spain}
+      #   - press: Enter
+      #   - scroll: Prices
+      #   - wait: Order received                         a text, or a number of seconds. A long wait is cut out of the video
+      #   - terminal: {run: "git log --oneline -5"}      the real output. Needs --allow-commands

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Stage</title>
+<style>
+  * { box-sizing:border-box }
+  html { height:100%; background:#0b1124 }
+  body { margin:0; height:100%; display:grid; place-items:center; overflow:hidden; color:#e8ecf8; font:20px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1100px 620px at 18% 8%,#1d2b62 0%,#0b1124 55%,#060912 100%) }
+  #view { width:1080px; animation:in .5s ease-out }
+  @keyframes in { from { opacity:0; transform:translateY(8px) } }
+  .kicker { font-size:13px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:#8ea0d6; margin-bottom:10px }
+  h1 { margin:0; font-size:50px; line-height:1.12; letter-spacing:-.02em; color:#fff; overflow-wrap:anywhere }
+  h1.small { font-size:32px; margin-bottom:28px }
+  .text { margin:18px 0 0; font-size:24px; color:#b8c3e2; max-width:920px; overflow-wrap:anywhere }
+  ul { margin:28px 0 0; padding:0; list-style:none; display:grid; gap:12px }
+  li { padding:14px 20px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-left:4px solid #6366f1;
+    opacity:0; transform:translateY(8px); transition:opacity .5s,transform .5s; overflow-wrap:anywhere }
+  li.on { opacity:1; transform:none }
+  .flow { display:flex; align-items:stretch }
+  .box { flex:1 1 0; min-width:0; padding:26px 16px; text-align:center; border-radius:16px; background:rgba(255,255,255,.05); border:2px solid rgba(255,255,255,.16) }
+  .box b { display:block; color:#fff; font-size:21px; overflow-wrap:anywhere } .box small { display:block; margin-top:6px; color:#a9b4d0; font-size:16px }
+  .box.on { border-color:#22c55e; background:rgba(34,197,94,.12); box-shadow:0 14px 34px -12px #22c55e }
+  .line { flex:0 0 44px; height:3px; align-self:center; margin:0 5px; background:repeating-linear-gradient(90deg,#8ea0d6 0 8px,transparent 8px 14px); background-size:28px 3px; animation:run 1s linear infinite }
+  @keyframes run { to { background-position:28px 0 } }
+  .terminal { border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,.16); background:#060a17; box-shadow:0 24px 60px rgba(0,0,0,.5) }
+  .terminal header { display:flex; gap:8px; padding:12px 16px; background:rgba(255,255,255,.06) } .terminal header i { width:12px; height:12px; border-radius:50%; background:#475569 }
+  pre { margin:0; padding:18px 22px 22px; min-height:200px; font:17px/1.55 ui-monospace,Menlo,Consolas,monospace; color:#d1fae5; white-space:pre-wrap; overflow-wrap:anywhere }
+  pre b { color:#fff } pre b::before { content:"$ "; color:#8ea0d6 }
+  pre.waits::after { content:""; display:inline-block; width:10px; height:20px; vertical-align:-3px; background:#8ea0d6; animation:blink 1s steps(2) infinite } @keyframes blink { 50% { opacity:0 } }
+  @media (prefers-reduced-motion:reduce) { *, ::after { animation:none!important; transition:none!important } }
+</style></head>
+<body><div id="view"></div>
+<script>
+  // Everything from the demo file goes in as text, never as HTML.
+  const make = (tag, text, name) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (name) e.className = name; return e; };
+  const draw = {
+    card({kicker, title, text, lines = []}) {
+      const parts = [make('h1', title)];
+      if (kicker) parts.unshift(make('div', kicker, 'kicker'));
+      if (text) parts.push(make('p', text, 'text'));
+      if (lines.length) { const list = make('ul'); list.append(...lines.map(l => make('li', l))); parts.push(list); }
+      return parts;
+    },
+    flow({title, boxes, highlight = []}) {
+      const row = make('div', undefined, 'flow');
+      boxes.forEach((box, i) => {
+        const [name, ...rest] = box.split(': '), e = make('div', undefined, highlight.includes(i + 1) ? 'box on' : 'box');
+        e.append(make('b', name));
+        if (rest.length) e.append(make('small', rest.join(': ')));
+        if (i) row.append(make('div', undefined, 'line'));
+        row.append(e);
+      });
+      return title ? [make('h1', title, 'small'), row] : [row];
+    },
+    terminal({run, output}) {
+      const box = make('div', undefined, 'terminal'), head = make('header'), pre = make('pre', undefined, output === undefined ? 'waits' : '');
+      head.append(make('i'), make('i'), make('i'));
+      if (run) pre.append(make('b', run), '\n');
+      if (output) pre.append(output);
+      box.append(head, pre);
+      return [box];
+    },
+  };
+  window.stage = {
+    // Shows it and answers how much it had to shrink to fit.
+    show(kind, value) {
+      const old = document.getElementById('view'), view = make('div');
+      view.id = 'view';
+      view.append(...draw[kind](value));
+      if (kind === 'terminal' && document.body.dataset.shown === 'terminal') view.style.animation = 'none';
+      old.replaceWith(view);
+      document.body.dataset.shown = kind;
+      const scale = Math.min(1, (innerHeight - 48) / view.offsetHeight);
+      view.style.zoom = scale;
+      return scale;
+    },
+    reveal(number) { document.querySelectorAll('li')[number].classList.add('on'); },
+  };
+</script></body></html>

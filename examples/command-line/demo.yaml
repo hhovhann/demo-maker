@@ -1,0 +1,20 @@
+# A tool without a web page. The commands really run, so this one needs --allow-commands.
+title: Count the words
+
+scenes:
+  - title: The question
+    steps:
+      - say: How many words are in this text? Three small commands can tell.
+        do:
+          - card: {title: Count the words, text: A demo of the command line}
+  - title: The answer
+    steps:
+      - say: This is the text.
+        do:
+          - terminal: {run: cat poem.txt, expect: The moon}
+      - say: And these are its most common words, counted and sorted.
+        do:
+          - terminal: {run: "tr ' ' '\\n' < poem.txt | sort | uniq -c | sort -rn | head -3", expect: moon}
+      - say: A wrong name is refused, and the demo shows that too.
+        do:
+          - terminal: {run: cat nothing.txt, expect: No such file, fails: true}

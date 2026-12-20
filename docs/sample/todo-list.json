@@ -1,0 +1,66 @@
+{
+  "title": "Todo list",
+  "scenes": [
+    {
+      "title": "The problem",
+      "steps": [
+        {
+          "id": "1.1",
+          "say": "We all forget things. This small page remembers them.",
+          "start": 0.0,
+          "seconds": 3.11
+        }
+      ]
+    },
+    {
+      "title": "See it run",
+      "steps": [
+        {
+          "id": "2.1",
+          "say": "I write the first task, and add it.",
+          "start": 4.08,
+          "seconds": 1.83
+        },
+        {
+          "id": "2.2",
+          "say": "Then a second one.",
+          "start": 6.51,
+          "seconds": 1.11
+        },
+        {
+          "id": "2.3",
+          "say": "The milk is done. One task is left.",
+          "start": 8.33,
+          "seconds": 2.23
+        },
+        {
+          "id": "2.4",
+          "say": "And an empty task? The page says no.",
+          "start": 10.94,
+          "seconds": 2.33
+        }
+      ]
+    },
+    {
+      "title": "How it works",
+      "steps": [
+        {
+          "id": "3.1",
+          "say": "Everything happens in the browser. Nothing is sent anywhere.",
+          "start": 14.17,
+          "seconds": 3.38
+        }
+      ]
+    }
+  ],
+  "files": {
+    "video": "todo-list.mp4",
+    "poster": "todo-list.png",
+    "srt": "todo-list.srt",
+    "vtt": "todo-list.vtt",
+    "watch": "todo-list.html",
+    "audio": "todo-list.mp3",
+    "md": "todo-list.md",
+    "images": "todo-list-images"
+  }
+}
