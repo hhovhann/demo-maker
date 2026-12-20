@@ -11,8 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from demo_maker import DemoError, check, cli, film, load, make, voice
+from demo_maker import DemoError, check, cli, load, make, media, processes, voice
 from demo_maker.demo import from_yaml
+from demo_maker.processes import WINDOWS, words
 
 CARD = "      - say: Hello.\n        do: [{card: {title: Hello}}]\n"
 
@@ -45,10 +46,10 @@ def test_our_own_files_are_replaced(tmp_path, demo_file):
 
 
 def test_a_failed_run_keeps_the_good_video(tmp_path, demo_file, kokoro, monkeypatch):
-    out, real = tmp_path / "out", film._probe
+    out = tmp_path / "out"
     make(demo_file(CARD), "video", out)
     good = {f.name: f.read_bytes() for f in out.iterdir()}
-    monkeypatch.setattr(film, "_probe", lambda path: (real(path)[0], False) if path.suffix == ".mp4" else real(path))
+    monkeypatch.setattr(media, "has_sound", lambda path: False)
     with pytest.raises(DemoError, match="has no sound"):
         make(demo_file(CARD.replace("Hello.", "Goodbye, all of you.")), "video", out)
     assert {f.name: f.read_bytes() for f in out.iterdir()} == good
@@ -171,15 +172,20 @@ def test_a_voice_that_fails_names_the_step(demo_file, kokoro, monkeypatch):
         voice.speak(load(demo_file(CARD)))
 
 
-@pytest.mark.parametrize("ended_by", [signal.SIGTERM, signal.SIGHUP, signal.SIGINT])
-@pytest.mark.parametrize("busy", ["expect: never", "terminal: {run: sleep 60}", "wait: 900"])
+def serves(port):
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+@pytest.mark.parametrize("ended_by", [signal.SIGTERM] if WINDOWS else [signal.SIGTERM, signal.SIGHUP, signal.SIGINT])
+@pytest.mark.parametrize("busy", ["expect: never", "terminal: {run: python tool.py sleep 60}", "wait: 900"])
 def test_the_application_stops_when_the_program_is_ended(tmp_path, demo_file, ended_by, busy):
     """An agent ends a command that takes too long. The server of the demo must not stay behind, with its port."""
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    top = f"app: {{start: '{sys.executable} -m http.server {port} --bind 127.0.0.1', ready: 'http://127.0.0.1:{port}/', stop: touch stopped}}"
-    file = demo_file(step(f"open: 'http://127.0.0.1:{port}/'", "terminal: {run: touch begun}", busy), top)
+    top = f"app: {{start: python tool.py serve {port}, ready: 'http://127.0.0.1:{port}/', stop: python tool.py touch stopped}}"
+    file = demo_file(step(f"open: 'http://127.0.0.1:{port}/'", "terminal: {run: python tool.py touch begun}", busy), top)
     run = subprocess.Popen([sys.executable, "-m", "demo_maker.cli", "check", str(file), "--allow-commands", "--out", str(tmp_path / "out")],
                            stderr=subprocess.DEVNULL, start_new_session=True, env=os.environ)
     end = time.monotonic() + 20
@@ -189,6 +195,40 @@ def test_the_application_stops_when_the_program_is_ended(tmp_path, demo_file, en
     time.sleep(0.5)  # into the busy action, which comes right after
     run.send_signal(ended_by)
     assert run.wait(8) != 0  # sooner than any step gives up by itself
-    assert (tmp_path / "stopped").exists()
-    with socket.socket() as s:
-        assert s.connect_ex(("127.0.0.1", port)) != 0, "the server still runs"
+    assert WINDOWS or (tmp_path / "stopped").exists()  # Windows ends a program without asking it, and then its job ends the application
+    end = time.monotonic() + 5  # Windows needs a moment to end one after the other
+    while serves(port):
+        assert time.monotonic() < end, "the server still runs"
+        time.sleep(0.05)
+
+
+@pytest.mark.parametrize(("raw", "text"), [("Grüße\r\n".encode(), "Grüße\n"), (b"plain", "plain"), (b"\xff\xfe broken", None)])
+def test_every_output_becomes_text(raw, text):
+    assert words(raw) == text if text else "broken" in words(raw)
+
+
+def test_the_recording_goes_on_without_the_helper_that_keeps_the_computer_awake(monkeypatch):
+    def missing(*_, **__):
+        raise FileNotFoundError("caffeinate")
+    monkeypatch.setattr(processes.sys, "platform", "darwin")
+    monkeypatch.setattr(processes.subprocess, "Popen", missing)
+    with processes.awake():
+        went_on = True
+    assert went_on
+
+
+def test_a_name_that_windows_keeps_for_itself_gets_another_one(demo_file):
+    assert [load(demo_file(CARD, f"name: {n}")).name for n in ("con", "COM1", "console")] == ["con-demo", "com1-demo", "console"]
+
+
+def test_setup_tries_everything_and_shows_the_progress(tmp_path, kokoro, monkeypatch, capsys):
+    """A download that says nothing looks like a program that hangs, and "ready" has to be true."""
+    tried = []
+    monkeypatch.setattr(cli.subprocess, "run", lambda *_, **__: subprocess.CompletedProcess([], 0))
+    monkeypatch.setattr(cli.maker, "first_use", lambda: tried.append("all"))
+    monkeypatch.setattr(voice, "_sha256", lambda path: voice.SHA256[path.with_suffix(".onnx").name if "kokoro" in path.name else voice.VOICES])
+    monkeypatch.setattr(voice.urllib.request, "urlretrieve", lambda url, part, tell: [part.write_bytes(b"x"), *(tell(n, 1, 100) for n in range(101))])
+    assert cli.main(["setup"]) == 0
+    said = capsys.readouterr()
+    assert tried == ["all"] and said.out.startswith("ready")
+    assert [line.strip() for line in said.err.splitlines() if "%" in line] == [f"{n} %" for n in range(10, 101, 10)] * 2

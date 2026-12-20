@@ -1,9 +1,10 @@
 """The screen: plays the steps in a browser beside the voice, and stops when the screen does not show what the voice says."""
+import ipaddress
 import os
 import re
 import sys
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,6 +14,7 @@ from playwright.sync_api import Locator, Page, sync_playwright
 
 from . import commands
 from .demo import Action, Demo, DemoError, Step, need, without_login
+from .processes import WINDOWS, awake
 from .voice import Clip
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -71,22 +73,52 @@ class Clock:
             self.cuts.append((begin + 0.3, self.raw() - 0.3))
 
 
-def launch(playwright):
-    """A browser with its sandbox, so that a bad page cannot reach the computer. Playwright leaves it off, and some containers cannot have it."""
-    sandbox = os.environ.get("DEMO_MAKER_NO_SANDBOX", "") != "1"
+def launch(playwright, own_pages: bool = False):
+    """A browser with its sandbox, so that a bad page cannot reach the computer. Playwright leaves it off.
+    Some Linux computers do not allow a sandbox. There it goes on without, but only for pages of the user: files and this computer."""
+    if os.environ.get("DEMO_MAKER_NO_SANDBOX") == "1":
+        return _launch(playwright, sandbox=False)
+    try:
+        return _launch(playwright, sandbox=True)
+    except DemoError as e:
+        if "sandbox" not in str(e).lower():
+            raise
+        if not own_pages:
+            raise DemoError(f"{e}. This computer does not allow the browser's sandbox, and the demo opens pages from the internet. "
+                            "If you trust them, set DEMO_MAKER_NO_SANDBOX=1") from e
+    print("browser: this computer allows no sandbox. The demo opens only your own pages, so it goes on without", file=sys.stderr, flush=True)
+    return _launch(playwright, sandbox=False)
+
+
+def _launch(playwright, sandbox: bool):
     try:
         return playwright.chromium.launch(chromium_sandbox=sandbox)
     except BrowserError as e:
-        if "Executable doesn't exist" in str(e):
+        told = str(e)
+        if "Executable doesn't exist" in told:
             raise DemoError("the browser is not installed. Run: demo-maker setup") from e
-        hint = ". If this computer cannot run the browser's sandbox (some containers and CI), and you trust the pages: DEMO_MAKER_NO_SANDBOX=1"
-        raise DemoError(f"the browser does not start: {str(e).splitlines()[0]}{hint if sandbox else ''}") from e
+        if "missing dependencies" in told or "shared libraries" in told:
+            raise DemoError(f"the browser needs some libraries of this Linux. Run: sudo {sys.executable} -m playwright install-deps chromium") from e
+        line = next((x.strip() for x in told.splitlines() if "sandbox" in x.lower() and "--" not in x), told.splitlines()[0])
+        raise DemoError(f"the browser does not start: {line}") from e
+
+
+def is_own(target: str) -> bool:
+    """A file, or a page of this computer."""
+    address = urlsplit(target)
+    if "://" not in target or address.scheme == "file":
+        return True
+    host = address.hostname or ""
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return host == "localhost" or host.endswith(".localhost")
 
 
 def play(demo: Demo, clips: dict[str, Clip], folder: Path, film: bool) -> Recording:
     """Plays the demo. With film it runs at the speed of the voice and is recorded, without it runs fast. Pictures of each step come from both."""
-    with sync_playwright() as p:
-        browser = launch(p)
+    with awake() if film else nullcontext(), sync_playwright() as p:
+        browser = launch(p, own_pages=all(is_own(a.value) for s in demo.steps for a in s.actions if a.kind == "open"))
         record = {"record_video_dir": str(folder), "record_video_size": VIEW} if film else {"reduced_motion": "reduce"}
         context = browser.new_context(viewport=VIEW, **record)
         context.add_init_script(path=ASSETS / "touch.js")
@@ -335,4 +367,5 @@ def from_environment(text: str) -> str:
 def clean(output: str) -> str:
     """No colour codes, and no name of the home folder, which is often the name of a person."""
     output = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07|\r(?=\n)", "", output)
-    return output.replace(str(Path.home()), "~").expandtabs(4).rstrip()
+    home = r"[\\/]+".join(re.escape(part) for part in re.split(r"[\\/]+", str(Path.home())))  # programs on Windows write both kinds of slashes
+    return re.sub(rf"{home}(?!\w)", "~", output, flags=re.I if WINDOWS else 0).expandtabs(4).rstrip()

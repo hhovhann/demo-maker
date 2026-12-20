@@ -1,5 +1,6 @@
 """The command line. Progress goes to stderr, the result to stdout, so another program can read it."""
 import argparse
+import importlib.metadata
 import signal
 import subprocess
 import sys
@@ -13,8 +14,16 @@ STARTER, GUIDE, SKILL = ASSETS / "starter.yaml", ASSETS / "guide.md", ASSETS / "
 
 
 def main(arguments: list[str] | None = None) -> int:
-    given = _parser().parse_args(arguments)
-    before = {number: signal.signal(number, _ended) for number in (signal.SIGTERM, signal.SIGHUP)}
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")  # Windows would use an older alphabet as soon as another program reads along
+    parser = _parser()
+    given = parser.parse_args(arguments)
+    if "run" not in given:
+        parser.print_help()
+        return 0
+    endings = [getattr(signal, name) for name in ("SIGTERM", "SIGHUP", "SIGBREAK") if hasattr(signal, name)]  # not every system has all
+    before = {number: signal.signal(number, _ended) for number in endings}
     try:
         return given.run(given)
     except (DemoError, OSError) as e:
@@ -32,9 +41,10 @@ def _ended(number: int, _) -> None:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="demo-maker", description="One demo file in, a narrated video, an audio track and a Markdown page out.")
-    parts = parser.add_subparsers(required=True, metavar="command")
+    parser.add_argument("--version", action="version", version=importlib.metadata.version("demo-maker"))
+    parts = parser.add_subparsers(metavar="command")
 
-    setup = parts.add_parser("setup", help="once: download the voice (about 350 MB) and the browser")
+    setup = parts.add_parser("setup", help="once: download the voice (about 350 MB) and the browser, and try everything. Run it again when something fails")
     setup.set_defaults(run=_setup)
 
     init = parts.add_parser("init", help="write a demo file to start from")
@@ -62,11 +72,12 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _setup(_) -> int:
-    maker.need_ffmpeg()
     voice.download()
     if subprocess.run([sys.executable, "-m", "playwright", "install", "chromium", "--only-shell"], stdout=sys.stderr).returncode:
         raise DemoError("the browser could not be installed, see above")
-    print("ready")
+    print("trying everything once", file=sys.stderr, flush=True)
+    maker.first_use()
+    print("ready. Next: demo-maker skill, or demo-maker init")
     return 0
 
 

@@ -55,7 +55,12 @@ def test_a_mistake_is_one_clear_message(tmp_path, capsys):
     assert "is not a file" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("wrong", [[], ["make"], ["make", "a.yaml", "--to", "gif"]])
+def test_without_a_command_it_explains_itself(capsys):
+    assert cli.main([]) == 0
+    assert "setup" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("wrong", [["make"], ["make", "a.yaml", "--to", "gif"]])
 def test_a_wrong_command_ends_with_2(wrong, capsys):
     with pytest.raises(SystemExit) as end:
         cli.main(wrong)

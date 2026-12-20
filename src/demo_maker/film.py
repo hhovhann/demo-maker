@@ -1,12 +1,11 @@
 """The video: the recorded page in the middle, the bar above it, the captions below, the voice beside it. Then the file is read back and checked."""
 import html
-import json
-import subprocess
+import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from . import voice
+from . import media, voice
 from .captions import Caption
 from .demo import Demo, DemoError
 from .screen import ASSETS, BAR, HEIGHT, WIDTH, Recording, launch
@@ -16,29 +15,30 @@ DRIFT = 2.0  # seconds that the film may differ from the clock: more, and the vo
 
 
 def video(demo: Demo, recording: Recording, lines: list[Caption], sound: Path, target: Path) -> None:
-    filmed = _probe(recording.film)[0]
+    filmed = media.seconds(recording.film)
     if abs(filmed - recording.film_seconds) > DRIFT:
         raise DemoError(f"the film is {filmed:.1f} s long, the recording took {recording.film_seconds:.1f} s: the computer slept or was too busy. "
-                        "Record again (on a Mac with `caffeinate -i`)")
+                        "Close what else is running, and make it again")
+    print("film: putting picture, captions and voice together", file=sys.stderr, flush=True)
     frames = _frames(demo, recording, lines, recording.film.parent)
     gone = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in recording.cuts) or "0"
     rate = PICTURES_A_SECOND
     graph = (f"[0:v]fps={rate},format=yuv420p[frame];[1:v]fps={rate},select='not({gone})',setpts=N/{rate}/TB[page];"
              f"[frame][page]overlay=0:{BAR}:eof_action=repeat[out]")
-    _ffmpeg("-f", "concat", "-safe", "0", "-i", frames, "-i", recording.film, "-i", sound, "-filter_complex", graph, "-map", "[out]", "-map", "2:a",
+    media.ffmpeg("-f", "concat", "-safe", "0", "-i", frames, "-i", recording.film, "-i", sound, "-filter_complex", graph, "-map", "[out]", "-map", "2:a",
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21", "-preset", "medium", "-r", rate, "-c:a", "aac", "-b:a", "128k",
             "-t", f"{recording.seconds:.2f}", "-movflags", "+faststart", target)
-    seconds, has_sound = _probe(target)
+    seconds, has_sound = media.seconds(target), media.has_sound(target)
     if not has_sound or abs(seconds - recording.seconds) > 1:
         raise DemoError(f"{target.name} is {seconds:.1f} s long and {'has' if has_sound else 'has no'} sound, expected {recording.seconds:.1f} s with sound")
 
 
 def audio(sound: Path, target: Path) -> None:
-    _ffmpeg("-i", sound, "-c:a", "libmp3lame", "-q:a", "3", target)
+    media.ffmpeg("-i", sound, "-c:a", "libmp3lame", "-q:a", "3", target)
 
 
 def poster(film: Path, second: float, target: Path) -> None:
-    _ffmpeg("-ss", f"{second:.2f}", "-i", film, "-frames:v", "1", "-update", "1", target)
+    media.ffmpeg("-ss", f"{second:.2f}", "-i", film, "-frames:v", "1", "-update", "1", target)
 
 
 def watch_page(demo: Demo, starts: dict[str, float], film: Path, target: Path) -> None:
@@ -55,7 +55,7 @@ def _frames(demo: Demo, recording: Recording, lines: list[Caption], folder: Path
     times = sorted({0.0, recording.seconds, *(m[0] for m in recording.marks), *(t for c in lines for t in (c.start, c.end))})
     made, listed = {}, []
     with sync_playwright() as p:
-        browser = launch(p)
+        browser = launch(p, own_pages=True)
         page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT})
         page.goto((ASSETS / "frame.html").as_uri())
         for start, end in zip(times, times[1:], strict=False):
@@ -73,19 +73,6 @@ def _frames(demo: Demo, recording: Recording, lines: list[Caption], folder: Path
     target = folder / "frames.txt"
     target.write_text("\n".join(listed), encoding="utf-8")
     return target
-
-
-def _ffmpeg(*arguments) -> None:
-    run = subprocess.run(["ffmpeg", "-y", "-v", "error", "-nostdin", *map(str, arguments)], capture_output=True, text=True, errors="replace")
-    if run.returncode:
-        raise DemoError(f"ffmpeg failed: {run.stderr.strip()[-600:]}")
-
-
-def _probe(path: Path) -> tuple[float, bool]:
-    run = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type", "-of", "json", str(path)],
-                         capture_output=True, text=True, check=True)
-    found = json.loads(run.stdout)
-    return float(found["format"]["duration"]), any(s["codec_type"] == "audio" for s in found["streams"])
 
 
 def sound_track(seconds: float, clips: dict[str, voice.Clip], starts: dict[str, float], target: Path) -> Path:

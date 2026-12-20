@@ -2,7 +2,6 @@
 import hashlib
 import os
 import re
-import subprocess
 import sys
 import time
 import urllib.error
@@ -13,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from . import media
 from .demo import Demo, DemoError, Step, need
 
 RATE = 24000  # what Kokoro makes; recordings are brought to the same rate
@@ -50,7 +50,7 @@ def download() -> None:
         print(f"{name}: downloading", file=sys.stderr, flush=True)
         part = target.with_suffix(".part")
         try:
-            urllib.request.urlretrieve(RELEASE + name, part)
+            urllib.request.urlretrieve(RELEASE + name, part, _progress())
         except urllib.error.URLError as e:
             part.unlink(missing_ok=True)
             raise DemoError(f"{name}: the download failed: {e.reason}") from e
@@ -58,6 +58,19 @@ def download() -> None:
             part.unlink()
             raise DemoError(f"{name}: the download is not the expected file, and was deleted")
         part.replace(target)
+
+
+def _progress():
+    """Says each tenth of a long download, so that nobody thinks it hangs."""
+    said = 0
+
+    def tell(blocks: int, size: int, total: int) -> None:
+        nonlocal said
+        done = min(100, blocks * size * 100 // total) if total > 0 else 0
+        if done >= said + 10:
+            said = done - done % 10
+            print(f"  {said} %", file=sys.stderr, flush=True)
+    return tell
 
 
 def estimate(demo: Demo) -> dict[str, Clip]:
@@ -76,14 +89,18 @@ def speak(demo: Demo) -> dict[str, Clip]:
         audio = audio[max(loud[0] - 800, 0): loud[-1] + 2400]
         clips[step.id] = Clip(len(audio) / RATE, audio)
     _forget()
-    print(f"voice: {len(new)} sentences spoken, {len(clips) - len(new)} taken from before", file=sys.stderr, flush=True)
+    print(f"voice: sentences spoken: {len(new)}, taken from before: {len(clips) - len(new)}", file=sys.stderr, flush=True)
     return clips
 
 
 def _kokoro(demo: Demo):
     if missing := [n for n in SHA256 if not (folder() / n).is_file()]:
         raise DemoError(f"the voice is not installed ({', '.join(missing)} not in {folder()}). Run: demo-maker setup")
-    from kokoro_onnx import Kokoro  # slow to load, and a dry run does not need it
+    try:
+        from kokoro_onnx import Kokoro  # slow to load, and a dry run does not need it
+    except ImportError as e:
+        hint = ". Windows needs this once: winget install Microsoft.VCRedist.2015+.x64" if sys.platform == "win32" else ""
+        raise DemoError(f"the voice does not start: {e}{hint}") from e
     kokoro = Kokoro(str(folder() / MODEL), str(folder() / VOICES))
     if demo.voice.name not in (known := kokoro.get_voices()):
         raise DemoError(f"voice: there is no {demo.voice.name!r}. There are: {', '.join(known)}")
@@ -128,10 +145,11 @@ def as_spoken(text: str, spoken: dict[str, str]) -> str:
 
 
 def _recording(step: Step) -> np.ndarray:
-    run = subprocess.run(["ffmpeg", "-v", "error", "-i", str(step.audio), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True)
-    if run.returncode:
-        raise DemoError(f"step {step.id}: ffmpeg cannot read {step.audio}: {run.stderr.decode(errors='replace').strip()[:200]}")
-    return np.frombuffer(run.stdout, dtype="float32")
+    try:
+        raw = media.ffmpeg("-i", step.audio, "-ac", "1", "-ar", RATE, "-f", "f32le", "-")
+    except DemoError as e:
+        raise DemoError(f"step {step.id}: {step.audio} cannot be played. {e}") from e
+    return np.frombuffer(raw, dtype="float32")
 
 
 def mix(clips: dict[str, Clip], starts: dict[str, float], seconds: float) -> np.ndarray:

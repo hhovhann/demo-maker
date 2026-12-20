@@ -1,20 +1,22 @@
 # A tool without a web page. The commands really run, so this one needs --allow-commands.
+# They are the same on Mac, Linux and Windows.
 title: Count the words
 
 scenes:
   - title: The question
     steps:
-      - say: How many words are in this text? Three small commands can tell.
+      - say: How many words are in a text? A small tool can tell.
         do:
           - card: {title: Count the words, text: A demo of the command line}
-  - title: The answer
-    steps:
       - say: This is the text.
         do:
-          - terminal: {run: cat poem.txt, expect: The moon}
-      - say: And these are its most common words, counted and sorted.
+          - open: poem.txt
+          - expect: The moon is over the hill
+  - title: The answer
+    steps:
+      - say: And these are its most common words.
         do:
-          - terminal: {run: "tr ' ' '\\n' < poem.txt | sort | uniq -c | sort -rn | head -3", expect: moon}
+          - terminal: {run: uv run -q count.py poem.txt, expect: 3 moon}
       - say: A wrong name is refused, and the demo shows that too.
         do:
-          - terminal: {run: cat nothing.txt, expect: No such file, fails: true}
+          - terminal: {run: uv run -q count.py nothing.txt, expect: There is no file nothing.txt, fails: true}

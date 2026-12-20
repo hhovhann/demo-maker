@@ -1,5 +1,4 @@
 import socket
-import sys
 from pathlib import Path
 
 import pytest
@@ -77,8 +76,8 @@ def test_no_command_runs_before_the_user_allows_it(tmp_path, demo_file):
 
 
 @pytest.mark.parametrize(("action", "message"), [
-    ("terminal: {run: 'echo broken; exit 3'}", "ended with 3"), ("terminal: {run: 'true', fails: true}", "ended with 0"),
-    ("terminal: {run: sleep 30, seconds: 1}", "did not end in 1 s"), ("terminal: {run: echo yes, expect: 'no'}", "'no' is not on the page")])
+    ("terminal: {run: python tool.py fail}", "ended with 3"), ("terminal: {run: python tool.py quiet, fails: true}", "ended with 0"),
+    ("terminal: {run: python tool.py sleep 30, seconds: 1}", "did not end in 1 s"), ("terminal: {run: echo yes, expect: 'no'}", "'no' is not on the page")])
 def test_a_command_that_does_something_else_stops_the_demo(tmp_path, demo_file, monkeypatch, action, message):
     monkeypatch.setattr("demo_maker.screen.PATIENCE", 1)
     with pytest.raises(DemoError, match=message):
@@ -86,7 +85,15 @@ def test_a_command_that_does_something_else_stops_the_demo(tmp_path, demo_file, 
 
 
 def test_the_home_folder_is_not_shown(tmp_path, demo_file):
-    check(demo_file(step("terminal: {run: 'echo \"[$HOME/x]\"', expect: '[~/x]'}")), tmp_path / "out", allow_commands=True)
+    check(demo_file(step("terminal: {run: python tool.py home, expect: '[~] [~]'}")), tmp_path / "out", allow_commands=True)
+
+
+@pytest.mark.parametrize(("home", "text", "shown"), [
+    ("/Users/anna", "/Users/anna/x /Users/annabel/x", "~/x /Users/annabel/x"),
+    ("C:\\Users\\anna", "C:\\Users\\anna\\x C:/Users/anna/x C:\\\\Users\\\\anna", "~\\x ~/x ~")])
+def test_both_kinds_of_slashes_are_the_home_folder(monkeypatch, home, text, shown):
+    monkeypatch.setattr(Path, "home", lambda: home)
+    assert screen.clean(text) == shown
 
 
 def test_only_demo_names_are_read_from_the_environment(tmp_path, demo_file, monkeypatch):
@@ -105,7 +112,7 @@ def server():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    return App(start=f"{sys.executable} -m http.server {port} --bind 127.0.0.1", ready=f"http://127.0.0.1:{port}/", stop="touch stopped", seconds=20)
+    return App(start=f"python tool.py serve {port}", ready=f"http://127.0.0.1:{port}/", stop="python tool.py touch stopped", seconds=20)
 
 
 def test_the_application_runs_for_the_demo_and_not_longer(tmp_path, server):
@@ -118,5 +125,6 @@ def test_the_application_runs_for_the_demo_and_not_longer(tmp_path, server):
 
 
 def test_an_application_that_does_not_start_says_why(tmp_path):
-    with pytest.raises(DemoError, match="ended with 4(.|\n)*no database"), commands.running(App("echo no database; exit 4", "http://127.0.0.1:1"), tmp_path):
+    app = App("python tool.py fail no database", "http://127.0.0.1:1")
+    with pytest.raises(DemoError, match="ended with 3(.|\\n)*no database"), commands.running(app, tmp_path):
         pass
