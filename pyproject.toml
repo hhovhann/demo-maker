@@ -1,6 +1,6 @@
 [project]
 name = "demo-maker"
-version = "0.1.0"
+version = "0.2.0"
 description = "Turns one demo file into a narrated video, an audio track and a Markdown page, and proves that the screen shows what the voice says"
 readme = "README.md"
 license = "MIT"
@@ -30,7 +30,10 @@ packages = ["src/demo_maker"]
 line-length = 160
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "C90"]
+select = ["E", "F", "W", "I", "B", "UP", "C90", "S101"]  # S101: python -O removes an assert, so no check of the program is one
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

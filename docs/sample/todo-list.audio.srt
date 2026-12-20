@@ -1,0 +1,23 @@
+1
+00:00:00,300 --> 00:00:03,412
+We all forget things. This small page remembers them.
+
+2
+00:00:04,312 --> 00:00:06,138
+I write the first task, and add it.
+
+3
+00:00:06,488 --> 00:00:07,595
+Then a second one.
+
+4
+00:00:07,945 --> 00:00:10,174
+The milk is done. One task is left.
+
+5
+00:00:10,524 --> 00:00:12,850
+And an empty task? The page says no.
+
+6
+00:00:13,750 --> 00:00:17,130
+Everything happens in the browser. Nothing is sent anywhere.

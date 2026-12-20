@@ -54,7 +54,7 @@
     terminal({run, output}) {
       const box = make('div', undefined, 'terminal'), head = make('header'), pre = make('pre', undefined, output === undefined ? 'waits' : '');
       head.append(make('i'), make('i'), make('i'));
-      if (run) pre.append(make('b', run), '\n');
+      if (run) { const command = make('b', run); command.setAttribute('data-no-proof', ''); pre.append(command, '\n'); }  // only the output proves something
       if (output) pre.append(output);
       box.append(head, pre);
       return [box];

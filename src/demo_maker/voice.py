@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .demo import Demo, DemoError, Step
+from .demo import Demo, DemoError, Step, need
 
 RATE = 24000  # what Kokoro makes; recordings are brought to the same rate
 RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
@@ -48,7 +49,11 @@ def download() -> None:
             continue
         print(f"{name}: downloading", file=sys.stderr, flush=True)
         part = target.with_suffix(".part")
-        urllib.request.urlretrieve(RELEASE + name, part)
+        try:
+            urllib.request.urlretrieve(RELEASE + name, part)
+        except urllib.error.URLError as e:
+            part.unlink(missing_ok=True)
+            raise DemoError(f"{name}: the download failed: {e.reason}") from e
         if _sha256(part) != expected:
             part.unlink()
             raise DemoError(f"{name}: the download is not the expected file, and was deleted")
@@ -102,10 +107,13 @@ def _made(kokoro, demo: Demo, step: Step) -> np.ndarray:
     if file.is_file():
         file.touch()
         return sf.read(str(file), dtype="float32")[0]
-    audio, rate = kokoro.create(as_spoken(step.say, demo.spoken), voice=demo.voice.name, speed=demo.voice.speed, lang=demo.voice.language)
-    assert rate == RATE, f"Kokoro made {rate} Hz"
+    try:
+        audio, rate = kokoro.create(as_spoken(step.say, demo.spoken), voice=demo.voice.name, speed=demo.voice.speed, lang=demo.voice.language)
+    except Exception as e:  # a library of somebody else: whatever it raises, the author has to know which sentence it was
+        raise DemoError(f"step {step.id}: the voice cannot say this: {e}") from e
+    need(rate == RATE, f"Kokoro made {rate} Hz, not {RATE}")
     audio = np.asarray(audio, dtype="float32").reshape(-1)
-    file.parent.mkdir(parents=True, exist_ok=True)
+    file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)  # the sentences may not be public yet
     part = file.with_name(f"{file.stem}.{os.getpid()}.part")  # two runs at once never read half a file
     sf.write(str(part), audio, RATE, format="WAV", subtype="FLOAT")
     part.replace(file)

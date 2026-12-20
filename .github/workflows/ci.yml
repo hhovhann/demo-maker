@@ -17,3 +17,4 @@ jobs:
       - run: uv run playwright install --with-deps --only-shell chromium
       - run: uv run ruff check .
       - run: uv run pytest
+        env: {DEMO_MAKER_NO_SANDBOX: "1"}  # this machine allows no sandbox, and the tests open only their own pages

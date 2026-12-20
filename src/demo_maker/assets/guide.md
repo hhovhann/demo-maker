@@ -45,8 +45,9 @@ scenes:
 | `choose: {from: <target>, option: ...}` | Chooses from a list |
 | `press: <key>` | Presses a key, like `Enter` |
 | `scroll: <target>` | Scrolls to a text or a selector |
+| `click` on something that asks "Are you sure?" | The question is answered with yes. Use an application with made-up data |
 | `wait: <text or seconds>` | Waits for a text, up to four minutes. A long wait is cut out of the video |
-| `expect: <text>` | The demo fails when a viewer cannot read this text on the screen now |
+| `expect: <text>` | The demo fails when a viewer cannot read this text on the screen now: whole words and numbers, not covered, not cut off. After a `terminal`, only its output counts |
 | `card: {title, kicker, text, lines: [...]}` | A card. The lines appear one by one |
 | `flow: {title, boxes: ["Name: what it does", ...], highlight: [2]}` | A drawing: 2 to 5 boxes with lines between them, some of them bright |
 | `terminal: {run, expect, lines, seconds, fails}` | Runs a command and shows its real output. `fails: true` when the command has to fail |
@@ -54,6 +55,7 @@ scenes:
 Put a text in quotes when it has `?`, `:`, `,`, `#`, `{` or `[` in it: `card: {title: "Ready?"}`.
 
 `open`, `card`, `flow` and `wait` at the beginning of a step happen before its sentence. The rest happens while it is spoken.
+The voice speaks `en-us`, `en-gb`, `es`, `fr-fr`, `hi`, `it`, `pt-br`, `ja` and `cmn`. Each language has its own voices.
 In place of the made voice, a step can have the recording of a person: `audio: voice/hello.wav`. `say` stays for the captions. Use this for languages that the voice does not speak.
 
 ## A good demo
@@ -68,6 +70,7 @@ In place of the made voice, a step can have the recording of a person: `audio: v
 
 - A `.md` or `.txt` file works as the input too: headings become scenes, paragraphs and lists become cards that are read aloud.
 - `-` reads a demo file from stdin, good for a small demo of one change.
-- `--to video`: `.mp4` with captions in the picture, `.srt` and `.vtt`, a `.png`, and a `.html` page with the scenes to click. `--to audio`: `.mp3`. `--to md`: a Markdown page with the steps and pictures, for a manual, a wiki or a pull request; it needs no voice and is quick.
+- `--to video`: `.mp4` with captions in the picture, `.srt` and `.vtt`, a `.png`, and a `.html` page with the scenes to click. `--to audio`: `.mp3` and `.audio.srt`. `--to md`: a Markdown page with the steps and pictures, for a manual, a wiki or a pull request; it needs no voice and is quick.
 - Each `make` also writes a `.json` with the scenes, the sentences and the files. Exit code 0: made. 1: a step failed, or the demo file has a mistake; the message says which step. 2: the command itself is wrong.
+- A result never replaces the input, or a file that demo-maker did not make. A run that fails leaves the results of the one before as they were.
 - When a step fails, the message names the step, and `<name>-failure.png` shows the screen at that moment.

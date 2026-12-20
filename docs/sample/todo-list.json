@@ -61,6 +61,8 @@
     "watch": "todo-list.html",
     "audio": "todo-list.mp3",
     "md": "todo-list.md",
-    "images": "todo-list-images"
+    "images": "todo-list-images",
+    "audio_srt": "todo-list.audio.srt",
+    "json": "todo-list.json"
   }
 }

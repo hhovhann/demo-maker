@@ -69,7 +69,7 @@ cat demo.yaml | demo-maker make - --to md --json      # for scripts: input from 
 | Input | Output (`--to`) |
 |---|---|
 | `.yaml`: a demo file, with everything below | `video`: `.mp4`, `.srt`, `.vtt`, `.png`, `.html` |
-| `.md`, `.txt`: headings become scenes, paragraphs and lists become cards | `audio`: `.mp3`, and `.srt` when there is no video |
+| `.md`, `.txt`: headings become scenes, paragraphs and lists become cards | `audio`: `.mp3`, `.audio.srt` |
 | `-`: a demo file from stdin | `md`: `.md` with pictures. Needs no voice |
 
 Each one also writes a `.json` with the scenes, sentences and files. The exit code is 0 when it worked, 1 when a step failed, 2 for a wrong command.
@@ -96,7 +96,8 @@ From Python: `from demo_maker import make; make("demo.yaml", to=["video"], out="
 
 ## Safety
 
-- **Commands:** a demo file can start programs on your computer. demo-maker lists them and refuses, until you read them and add `--allow-commands`. Read a demo file from somebody else like a script.
+- **Commands:** a demo file can start programs on your computer. demo-maker lists them and refuses, until you read them and add `--allow-commands`. Read a demo file from somebody else like a script: also without that flag, it can open every page and file that you can, and send your `DEMO_` values to a page.
+- **The browser** runs with its sandbox, and the security policy of a page stays on. Some containers and CI machines cannot run the sandbox. There, and only for pages that you trust, set `DEMO_MAKER_NO_SANDBOX=1`.
 - **Secrets:** write `${DEMO_PASSWORD}` in place of a password. It is read from the environment, and only names with `DEMO_` are. Use a password field: text in a normal field can be seen in the video.
 - **Before you share:** look at the video and the pictures. demo-maker writes `~` for your home folder in a terminal, but it cannot know what else is private.
 
