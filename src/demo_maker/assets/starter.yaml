@@ -21,18 +21,21 @@ scenes:
         do:
           - flow: {title: How it works, boxes: ["Person: sends a request", "Application: checks it", "Database: keeps it"], highlight: [2]}
 
-  - title: See it run
-    steps:
-      - say: This is a real page.
-        do:
-          - open: https://example.com
-          - expect: Example Domain
+  # Now the real thing. Put in the address of your application, and remove the "#" in front:
+  # - title: See it run
+  #   steps:
+  #     - say: I write my name, and save it.
+  #       do:
+  #         - open: http://localhost:8080
+  #         - type: {into: Name, text: Anna}
+  #         - click: Save
+  #         - expect: Saved                           no video when a viewer cannot read this
 
-      # More actions:
-      #   - click: Save                                  the words on a button or link, or a CSS selector like "#save"
-      #   - type: {into: Name, text: Anna}               ${DEMO_PASSWORD} is read from the environment
-      #   - choose: {from: Country, option: Spain}
-      #   - press: Enter
-      #   - scroll: Prices
-      #   - wait: Order received                         a text, or a number of seconds. A long wait is cut out of the video
-      #   - terminal: {run: "git log --oneline -5"}      the real output. Needs --allow-commands
+  # More actions:
+  #   - click: "#save"                                the words on a button or link, or a CSS selector
+  #   - type: {into: Password, text: "${DEMO_PASSWORD}"}    read from the environment
+  #   - choose: {from: Country, option: Spain}
+  #   - press: Enter
+  #   - scroll: Prices
+  #   - wait: Order received                          a text, or a number of seconds. A long wait is cut out of the video
+  #   - terminal: {run: "git log --oneline -5"}       the real output. Needs --allow-commands

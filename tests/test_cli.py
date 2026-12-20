@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from demo_maker import cli
-from demo_maker.demo import FIELDS, ONE_VALUE, load
+from demo_maker.demo import FIELDS, ONE_VALUE
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,10 +32,12 @@ def test_one_command_teaches_every_agent_that_is_there(tmp_path, monkeypatch, ca
     assert sorted(p.parts[-4] for p in tmp_path.rglob("SKILL.md")) == folders
 
 
-def test_the_starter_is_a_valid_demo_and_overwrites_nothing(tmp_path, capsys):
+def test_the_starter_runs_as_it_is_and_overwrites_nothing(tmp_path, capsys):
+    """The first thing that a new user tries. It once opened a page of somebody else, which then changed."""
     file = tmp_path / "demo.yaml"
     assert cli.main(["init", str(file)]) == 0
-    assert load(file).title == "My application"
+    assert cli.main(["check", str(file), "--out", str(tmp_path / "out")]) == 0
+    assert "://" not in "".join(line for line in file.read_text().splitlines() if not line.lstrip().startswith("#"))
     file.write_text("mine")
     assert cli.main(["init", str(file)]) == 1
     assert file.read_text() == "mine"
