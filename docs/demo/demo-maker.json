@@ -1,106 +1,118 @@
 {
-  "title": "demo-maker",
+  "title": "How to use demo-maker",
   "scenes": [
     {
-      "title": "The problem",
+      "title": "What it is",
       "steps": [
         {
           "id": "1.1",
-          "say": "You built something. Then somebody asks, can you show it to me?",
+          "say": "You built something, and you want to show it. Demo maker makes the video. You only ask for it.",
           "start": 0.0,
-          "seconds": 3.18
+          "seconds": 5.17
         },
         {
           "id": "1.2",
-          "say": "So you write a text, record the screen, speak, and cut. And after the next change, you do it all again.",
-          "start": 3.64,
-          "seconds": 6.14
+          "say": "You tell your AI agent what you want to show. The agent writes a small file. And demo maker plays it, speaks it, and records it.",
+          "start": 5.63,
+          "seconds": 7.84
         }
       ]
     },
     {
-      "title": "The idea",
+      "title": "Get it, once",
       "steps": [
         {
           "id": "2.1",
-          "say": "Demo maker does this work. You ask your AI agent. The agent writes one small file. And the program plays it, speaks it, and records it.",
-          "start": 10.75,
-          "seconds": 8.49
+          "say": "First, you get it. That takes four lines in a terminal. On a Mac, open the app Terminal. On Windows, open PowerShell.",
+          "start": 14.44,
+          "seconds": 7.4
         },
         {
           "id": "2.2",
-          "say": "The skill has an open format. Claude Code, Codex, Gemini and Grok can read it. Any other agent that can run a command can use the program too.",
-          "start": 19.7,
-          "seconds": 9.76
+          "say": "Line one installs uv, a small helper that brings everything else. Take the line for your system. Then close the terminal, and open a new one.",
+          "start": 22.28,
+          "seconds": 8.94
+        },
+        {
+          "id": "2.3",
+          "say": "Line two installs demo maker. You do not have to download or clone the project. This line does it.",
+          "start": 31.66,
+          "seconds": 6.16
+        },
+        {
+          "id": "2.4",
+          "say": "Line three gets the voice and a browser, and tries everything once. Wait until it says, ready.",
+          "start": 38.25,
+          "seconds": 5.61
+        },
+        {
+          "id": "2.5",
+          "say": "Line four puts the instructions where your agents look for them. Claude Code, Codex, Gemini and Grok.",
+          "start": 44.27,
+          "seconds": 6.48
+        },
+        {
+          "id": "2.6",
+          "say": "You do not have to remember these lines. They are on the GitHub page, ready to copy.",
+          "start": 51.77,
+          "seconds": 4.76
         }
       ]
     },
     {
-      "title": "How to use it",
+      "title": "Use it, every day",
       "steps": [
         {
           "id": "3.1",
-          "say": "You install it once. One command for the program, one for the voice, and one that teaches your agents.",
-          "start": 30.42,
-          "seconds": 5.95
+          "say": "Now go to your own project, and start your agent there, as always. If it was open already, start it again.",
+          "start": 57.46,
+          "seconds": 6.16
         },
         {
           "id": "3.2",
-          "say": "Then you ask, in your own words.",
-          "start": 36.83,
-          "seconds": 1.65
+          "say": "And write what you want to see, and what you want to hear.",
+          "start": 64.07,
+          "seconds": 2.75
+        },
+        {
+          "id": "3.3",
+          "say": "The agent shows you every sentence and every picture first. Change what you like. Then say yes.",
+          "start": 67.27,
+          "seconds": 5.57
+        },
+        {
+          "id": "3.4",
+          "say": "Then the agent makes it, with one command. Here it is for the small todo list from the examples.",
+          "start": 73.31,
+          "seconds": 5.64
+        },
+        {
+          "id": "3.5",
+          "say": "And there are your files. This is a picture from the new video. The bar says what is real, and the captions show every word.",
+          "start": 79.37,
+          "seconds": 7.23
         }
       ]
     },
     {
-      "title": "A real example",
+      "title": "Can you trust it?",
       "steps": [
         {
           "id": "4.1",
-          "say": "This is the application, a small todo list.",
-          "start": 39.45,
-          "seconds": 2.68
-        },
-        {
-          "id": "4.2",
-          "say": "And this is a part of the file that the agent wrote. What the voice says, and what happens meanwhile.",
-          "start": 42.52,
-          "seconds": 5.44
-        },
-        {
-          "id": "4.3",
-          "say": "First comes a dry run. Every step really happens, and every step has to work.",
-          "start": 48.37,
-          "seconds": 4.81
-        },
-        {
-          "id": "4.4",
           "say": "What if the voice says something that is not true? I claim three tasks, but the page has two. The program stops, and there is no video.",
-          "start": 53.6,
+          "start": 87.5,
           "seconds": 7.73
-        },
-        {
-          "id": "4.5",
-          "say": "Now the real thing. One command makes the video, the audio, and the page to read.",
-          "start": 61.76,
-          "seconds": 4.88
         }
       ]
     },
     {
-      "title": "The result",
+      "title": "Without an agent",
       "steps": [
         {
           "id": "5.1",
-          "say": "This is a picture from that video. The bar says whether you see the real thing or a drawing, and the captions show every word.",
-          "start": 67.56,
-          "seconds": 7.24
-        },
-        {
-          "id": "5.2",
-          "say": "And this is the page to read, with every step and its picture.",
-          "start": 76.67,
-          "seconds": 3.5
+          "say": "You have no agent? Then this line gives you a file to start from. Write your sentences into it, and make the video yourself.",
+          "start": 96.16,
+          "seconds": 7.31
         }
       ]
     },
@@ -109,20 +121,20 @@
       "steps": [
         {
           "id": "6.1",
-          "say": "And the video that you are watching? It was made in the same way. This was the request.",
-          "start": 81.13,
-          "seconds": 4.67
+          "say": "This video was made in the same way. This was the request.",
+          "start": 104.4,
+          "seconds": 3.27
         },
         {
           "id": "6.2",
           "say": "Claude wrote the file. And here is the sentence that you hear right now.",
-          "start": 86.25,
+          "start": 108.11,
           "seconds": 3.71
         },
         {
           "id": "6.3",
           "say": "A person read every sentence first, and said yes. Only then the video was made.",
-          "start": 90.39,
+          "start": 112.23,
           "seconds": 4.81
         }
       ]
@@ -132,15 +144,15 @@
       "steps": [
         {
           "id": "7.1",
-          "say": "The voice is made by the computer, and no text is sent anywhere. It records web pages and terminals, not desktop or phone applications. And it cannot know what is private, so look at a video before you share it.",
-          "start": 96.17,
-          "seconds": 12.87
+          "say": "The voice is made by your computer, and no text is sent anywhere. It records web pages and terminals, not desktop or phone applications. And it cannot know what is private, so look at a video before you share it.",
+          "start": 118.01,
+          "seconds": 12.96
         },
         {
           "id": "7.2",
-          "say": "It is free and open. Ask your agent for a demo.",
-          "start": 109.5,
-          "seconds": 2.94
+          "say": "The four lines are below this video, and on GitHub. Ask your agent for a demo.",
+          "start": 131.42,
+          "seconds": 4.69
         }
       ]
     }
@@ -152,9 +164,9 @@
     "vtt": "demo-maker.vtt",
     "watch": "demo-maker.html",
     "audio": "demo-maker.mp3",
+    "audio_srt": "demo-maker.audio.srt",
     "md": "demo-maker.md",
     "images": "demo-maker-images",
-    "audio_srt": "demo-maker.audio.srt",
     "json": "demo-maker.json"
   }
 }
