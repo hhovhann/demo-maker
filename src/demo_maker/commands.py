@@ -1,16 +1,16 @@
 """The commands of a demo: its application, and what its terminal runs. They run only when the user allowed them."""
+import http.client
 import os
 import signal
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.error
 import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
-from .demo import App, Demo, DemoError, visible
+from .demo import App, Demo, DemoError, visible, without_login
 
 STOP_SECONDS = 10
 
@@ -41,7 +41,7 @@ def running(app: App | None, folder: Path):
         yield
         return
     if _answers(app.ready):
-        raise DemoError(f"app: {app.ready} answers already. Stop what runs there, or remove `app` to record that one")
+        raise DemoError(f"app: {without_login(app.ready)} answers already. Stop what runs there, or remove `app` to record that one")
     print(f"app: {visible(app.start)}", file=sys.stderr, flush=True)
     with tempfile.TemporaryFile("w+", errors="replace") as log:
         process = subprocess.Popen(app.start, shell=True, cwd=folder, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
@@ -60,7 +60,7 @@ def _wait(app: App, process: subprocess.Popen, log) -> None:
         failed = process.poll()  # 0 is fine: `docker compose up -d` ends, and its containers run on
         if failed or time.monotonic() > end:
             log.seek(0)
-            why = f"ended with {failed}" if failed else f"{app.ready} did not answer in {app.seconds:.0f} s"
+            why = f"ended with {failed}" if failed else f"{without_login(app.ready)} did not answer in {app.seconds:.0f} s"
             raise DemoError(f"app: `{app.start}` {why}. Its last lines:\n{''.join(log.readlines()[-15:])}")
         time.sleep(0.3)
 
@@ -69,7 +69,7 @@ def _answers(url: str) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=3) as answer:
             return answer.status < 400
-    except (OSError, urllib.error.URLError):
+    except (OSError, http.client.HTTPException):  # not there yet, or it speaks something else
         return False
 
 

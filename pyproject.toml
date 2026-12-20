@@ -1,6 +1,6 @@
 [project]
 name = "demo-maker"
-version = "0.1.0"
+version = "0.2.0"
 description = "Turns one demo file into a narrated video, an audio track and a Markdown page, and proves that the screen shows what the voice says"
 readme = "README.md"
 license = "MIT"

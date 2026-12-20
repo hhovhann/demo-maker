@@ -153,6 +153,8 @@
     "watch": "demo-maker.html",
     "audio": "demo-maker.mp3",
     "md": "demo-maker.md",
-    "images": "demo-maker-images"
+    "images": "demo-maker-images",
+    "audio_srt": "demo-maker.audio.srt",
+    "json": "demo-maker.json"
   }
 }

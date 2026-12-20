@@ -1,5 +1,6 @@
 """The command line. Progress goes to stderr, the result to stdout, so another program can read it."""
 import argparse
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -13,11 +14,20 @@ STARTER, GUIDE, SKILL = ASSETS / "starter.yaml", ASSETS / "guide.md", ASSETS / "
 
 def main(arguments: list[str] | None = None) -> int:
     given = _parser().parse_args(arguments)
+    before = {number: signal.signal(number, _ended) for number in (signal.SIGTERM, signal.SIGHUP)}
     try:
         return given.run(given)
-    except DemoError as e:
+    except (DemoError, OSError) as e:
         print(f"demo-maker: {visible(str(e))}", file=sys.stderr)
         return 1
+    finally:
+        for number, handler in before.items():
+            signal.signal(number, handler)
+
+
+def _ended(number: int, _) -> None:
+    """An agent ends what takes too long. Python would stop at once then, and leave the application of the demo running."""
+    sys.exit(128 + number)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -54,7 +64,8 @@ def _parser() -> argparse.ArgumentParser:
 def _setup(_) -> int:
     maker.need_ffmpeg()
     voice.download()
-    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium", "--only-shell"], check=True, stdout=sys.stderr)
+    if subprocess.run([sys.executable, "-m", "playwright", "install", "chromium", "--only-shell"], stdout=sys.stderr).returncode:
+        raise DemoError("the browser could not be installed, see above")
     print("ready")
     return 0
 
@@ -62,6 +73,7 @@ def _setup(_) -> int:
 def _init(given) -> int:
     if given.file.exists():
         raise DemoError(f"{given.file} is there already")
+    given.file.parent.mkdir(parents=True, exist_ok=True)
     given.file.write_text(STARTER.read_text(encoding="utf-8"), encoding="utf-8")
     print(f"{given.file} written. Next: demo-maker check {given.file}")
     return 0

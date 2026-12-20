@@ -4,7 +4,7 @@ import re
 import shutil
 from pathlib import Path
 
-from .demo import Action, Demo, Step
+from .demo import Action, Demo, Step, without_login
 from .screen import Recording, is_selector
 
 
@@ -54,7 +54,7 @@ def in_words(action: Action) -> str:
     v = action.value
     match action.kind:
         case "open":
-            return f"Open {_code(v)}"
+            return f"Open {_code(without_login(v))}"
         case "click":
             return f"Click {_thing(v)}"
         case "type":

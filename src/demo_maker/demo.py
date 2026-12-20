@@ -24,6 +24,11 @@ def visible(text: str) -> str:
     return "".join(c if c.isprintable() or c == "\n" else c.encode("unicode_escape").decode() for c in text)
 
 
+def without_login(text: str) -> str:
+    """http://anna:secret@host is shown as http://host."""
+    return re.sub(r"(?<=://)[^/?#@\s]*@", "", text)
+
+
 @dataclass(frozen=True)
 class Action:
     kind: str
@@ -111,6 +116,18 @@ def _text_or_number(value: Any) -> str | float:
     return float(value) if re.fullmatch(r"\d+(\.\d+)?", _text(value)) else _text(value)
 
 
+def _address(value: Any) -> str:
+    if not _text(value).startswith(("http://", "https://")):
+        raise ValueError("expected an address with http:// or https://")
+    return _text(value)
+
+
+def _language(value: Any) -> str:
+    if value not in LANGUAGES:
+        raise ValueError(f"language is one of {', '.join(LANGUAGES)}")
+    return value
+
+
 def _list_of(one: Callable[[Any], Any]) -> Callable[[Any], list]:
     def read(value: Any) -> list:
         if not isinstance(value, list) or not value:
@@ -118,6 +135,8 @@ def _list_of(one: Callable[[Any], Any]) -> Callable[[Any], list]:
         return [one(v) for v in value]
     return read
 
+
+LANGUAGES = ("en-us", "en-gb", "es", "fr-fr", "hi", "it", "pt-br", "ja", "cmn")  # what Kokoro has voices for
 
 # What an action takes: one value, or named fields. True marks a field that has to be there.
 ONE_VALUE = {"open": _text, "click": _text, "press": _text, "scroll": _text, "expect": _text, "wait": _text_or_number}
@@ -128,8 +147,8 @@ FIELDS = {
     "flow": {"boxes": (_list_of(_text), True), "title": (_text, False), "highlight": (_list_of(_whole), False)},
     "terminal": {"run": (_text, True), "expect": (_text, False), "lines": (_whole, False), "seconds": (_number, False), "fails": (_yes_no, False)},
 }
-VOICE = {"name": (_text, False), "language": (_text, False), "speed": (_number, False)}
-APP = {"start": (_text, True), "ready": (_text, True), "stop": (_text, False), "seconds": (_number, False)}
+VOICE = {"name": (_text, False), "language": (_language, False), "speed": (_number, False)}
+APP = {"start": (_text, True), "ready": (_address, True), "stop": (_text, False), "seconds": (_number, False)}
 STEP = {"say": (_text, True), "do": (_list_of(lambda action: action), False), "audio": (_text, False)}
 SCENE = {"title": (_text, True), "steps": (_list_of(lambda step: step), True)}
 SLOWEST, FASTEST = 0.5, 2.0  # what Kokoro accepts
@@ -143,7 +162,10 @@ def load(path: str | Path) -> Demo:
     path = Path(path).expanduser().resolve()
     if not path.is_file():
         raise DemoError(f"{path} is not a file")
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise DemoError(f"{path.name} is not a UTF-8 text") from None
     if path.suffix.lower() in (".yaml", ".yml"):
         return from_yaml(text, path)
     if path.suffix.lower() in (".md", ".txt"):
@@ -237,7 +259,8 @@ def _slug(text: str) -> str:
 # ---------------------------------------------------------------- plain text: headings are scenes, paragraphs and lists are steps
 def from_text(text: str, path: Path) -> Demo:
     text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)  # front matter
-    text = re.sub(r"^(```|~~~).*?^\1\s*$", "", text, flags=re.S | re.M)  # code is nothing to read aloud
+    text = re.sub(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[ \t]*$", "", text, flags=re.S | re.M)  # code is nothing to read aloud, also inside a list
+    text = re.sub(r"^ {0,3}\[[^\]]+\]:\s.*$", "", text, flags=re.M)  # nor is the address of a [link][1]
     title, parts = None, [[None, []]]
     for block in re.split(r"\n\s*\n|\n(?=#{1,6} )", text):
         head, _, rest = block.strip().partition("\n") if block.lstrip().startswith("#") else ("", "", block.strip())
@@ -247,7 +270,7 @@ def from_text(text: str, path: Path) -> Demo:
                 title = name
             else:
                 parts.append([name, []])
-        if re.search(r"\w", rest) and not rest.lstrip().startswith(("|", "<")):  # no rules, tables or HTML
+        if re.search(r"\w", _plain(rest)) and not re.match(r"\s*(\||<(?!https?:))", rest):  # no rules, tables or HTML
             parts[-1][1].append(rest.strip())
     title = title or _plain(path.stem)
     filled = [(name or title, blocks) for name, blocks in parts if blocks]
@@ -267,7 +290,9 @@ def _spoken_card(block: str, name: str, title: str, step_id: str) -> Step:
 
 
 def _plain(text: str) -> str:
-    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])", "", text)  # a picture first: it can be inside of a link
+    text = re.sub(r"\[([^\]]*)\](\([^)]*\)|\[[^\]]*\])", r"\1", text)
+    text = re.sub(r"<(https?://[^>\s]+)>", r"\1", text)
     text = re.sub(r"(\*\*|__|`|~~)(.+?)\1", r"\2", text, flags=re.S)
     text = re.sub(r"(?<!\w)[*_](\S.*?)[*_](?!\w)", r"\1", text)
     return " ".join(re.sub(r"^>\s?", "", text, flags=re.M).split())

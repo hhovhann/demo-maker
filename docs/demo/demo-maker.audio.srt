@@ -1,0 +1,115 @@
+1
+00:00:00,300 --> 00:00:03,484
+You built something. Then somebody asks, can you show it to me?
+
+2
+00:00:03,834 --> 00:00:08,291
+So you write a text, record the screen, speak, and cut. And after the next
+
+3
+00:00:08,291 --> 00:00:09,978
+change, you do it all again.
+
+4
+00:00:10,878 --> 00:00:15,693
+Demo maker does this work. You ask your AI agent. The agent writes one small
+
+5
+00:00:15,693 --> 00:00:19,367
+file. And the program plays it, speaks it, and records it.
+
+6
+00:00:19,717 --> 00:00:25,117
+The skill has an open format. Claude Code, Codex, Gemini and Grok can read it.
+
+7
+00:00:25,117 --> 00:00:29,478
+Any other agent that can run a command can use the program too.
+
+8
+00:00:30,378 --> 00:00:34,858
+You install it once. One command for the program, one for the voice, and one
+
+9
+00:00:34,858 --> 00:00:36,332
+that teaches your agents.
+
+10
+00:00:36,682 --> 00:00:38,331
+Then you ask, in your own words.
+
+11
+00:00:39,231 --> 00:00:41,915
+This is the application, a small todo list.
+
+12
+00:00:42,265 --> 00:00:46,454
+And this is a part of the file that the agent wrote. What the voice says, and
+
+13
+00:00:46,454 --> 00:00:47,705
+what happens meanwhile.
+
+14
+00:00:48,055 --> 00:00:52,864
+First comes a dry run. Every step really happens, and every step has to work.
+
+15
+00:00:53,214 --> 00:00:57,769
+What if the voice says something that is not true? I claim three tasks, but the
+
+16
+00:00:57,769 --> 00:01:00,940
+page has two. The program stops, and there is no video.
+
+17
+00:01:01,290 --> 00:01:05,861
+Now the real thing. One command makes the video, the audio, and the page to
+
+18
+00:01:05,861 --> 00:01:06,165
+read.
+
+19
+00:01:07,065 --> 00:01:11,584
+This is a picture from that video. The bar says whether you see the real thing
+
+20
+00:01:11,584 --> 00:01:14,307
+or a drawing, and the captions show every word.
+
+21
+00:01:14,657 --> 00:01:18,156
+And this is the page to read, with every step and its picture.
+
+22
+00:01:19,056 --> 00:01:23,288
+And the video that you are watching? It was made in the same way. This was the
+
+23
+00:01:23,288 --> 00:01:23,722
+request.
+
+24
+00:01:24,072 --> 00:01:27,784
+Claude wrote the file. And here is the sentence that you hear right now.
+
+25
+00:01:28,134 --> 00:01:32,942
+A person read every sentence first, and said yes. Only then the video was made.
+
+26
+00:01:33,842 --> 00:01:38,707
+The voice is made by the computer, and no text is sent anywhere. It records web
+
+27
+00:01:38,707 --> 00:01:43,572
+pages and terminals, not desktop or phone applications. And it cannot know what
+
+28
+00:01:43,572 --> 00:01:46,713
+is private, so look at a video before you share it.
+
+29
+00:01:47,063 --> 00:01:50,006
+It is free and open. Ask your agent for a demo.

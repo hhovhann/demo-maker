@@ -21,7 +21,7 @@ scenes:
         do:
           - flow: {title: How it works, boxes: ["Person: sends a request", "Application: checks it", "Database: keeps it"], highlight: [2]}
 
-  # Now the real thing. Put in the address of your application, and remove the "#" in front:
+  # Now the real thing. Put in the address of your application, and remove the first "#" of each line:
   # - title: See it run
   #   steps:
   #     - say: I write my name, and save it.
@@ -29,13 +29,13 @@ scenes:
   #         - open: http://localhost:8080
   #         - type: {into: Name, text: Anna}
   #         - click: Save
-  #         - expect: Saved                           no video when a viewer cannot read this
+  #         - expect: Saved          # no video when a viewer cannot read this
 
   # More actions:
-  #   - click: "#save"                                the words on a button or link, or a CSS selector
-  #   - type: {into: Password, text: "${DEMO_PASSWORD}"}    read from the environment
+  #   - click: "#save"               # the words on a button or link, or a CSS selector
+  #   - type: {into: Password, text: "${DEMO_PASSWORD}"}    # read from the environment
   #   - choose: {from: Country, option: Spain}
   #   - press: Enter
   #   - scroll: Prices
-  #   - wait: Order received                          a text, or a number of seconds. A long wait is cut out of the video
-  #   - terminal: {run: "git log --oneline -5"}       the real output. Needs --allow-commands
+  #   - wait: Order received         # a text, or a number of seconds. A long wait is cut out of the video
+  #   - terminal: {run: "git log --oneline -5"}             # the real output. Needs --allow-commands

@@ -22,7 +22,7 @@ def test_every_example_works(tmp_path, example, pictures):
 
 @pytest.mark.parametrize(("page", "why"), [
     ("<p>Something else</p>", "is not on the page"),
-    ("<p style='display:none'>Saved</p>", "a viewer cannot read"),
+    ("<p style='display:none'>Saved</p>", "is not on the page"),
     ("<p style='opacity:.2'>Saved</p>", "is faded"),
     ("<div style='height:20px;overflow:hidden'><p style='margin-top:80px'>Saved</p><input></div>", "is scrolled or cut out of its box"),
     ("<p style='position:fixed;left:-900px'>Saved</p>", "is outside of the window"),

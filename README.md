@@ -69,7 +69,7 @@ cat demo.yaml | demo-maker make - --to md --json      # for scripts: input from 
 | Input | Output (`--to`) |
 |---|---|
 | `.yaml`: a demo file, with everything below | `video`: `.mp4`, `.srt`, `.vtt`, `.png`, `.html` |
-| `.md`, `.txt`: headings become scenes, paragraphs and lists become cards | `audio`: `.mp3`, and `.srt` when there is no video |
+| `.md`, `.txt`: headings become scenes, paragraphs and lists become cards | `audio`: `.mp3`, `.audio.srt` |
 | `-`: a demo file from stdin | `md`: `.md` with pictures. Needs no voice |
 
 Each one also writes a `.json` with the scenes, sentences and files. The exit code is 0 when it worked, 1 when a step failed, 2 for a wrong command.
