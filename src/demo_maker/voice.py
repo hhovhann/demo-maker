@@ -89,7 +89,7 @@ def speak(demo: Demo) -> dict[str, Clip]:
         audio = audio[max(loud[0] - 800, 0): loud[-1] + 2400]
         clips[step.id] = Clip(len(audio) / RATE, audio)
     _forget()
-    print(f"voice: {len(new)} sentences spoken, {len(clips) - len(new)} taken from before", file=sys.stderr, flush=True)
+    print(f"voice: sentences spoken: {len(new)}, taken from before: {len(clips) - len(new)}", file=sys.stderr, flush=True)
     return clips
 
 

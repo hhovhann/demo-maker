@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from demo_maker import DemoError, check, cli, load, make, media, voice
+from demo_maker import DemoError, check, cli, load, make, media, processes, voice
 from demo_maker.demo import from_yaml
 from demo_maker.processes import WINDOWS, words
 
@@ -172,6 +172,11 @@ def test_a_voice_that_fails_names_the_step(demo_file, kokoro, monkeypatch):
         voice.speak(load(demo_file(CARD)))
 
 
+def serves(port):
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
 @pytest.mark.parametrize("ended_by", [signal.SIGTERM] if WINDOWS else [signal.SIGTERM, signal.SIGHUP, signal.SIGINT])
 @pytest.mark.parametrize("busy", ["expect: never", "terminal: {run: python tool.py sleep 60}", "wait: 900"])
 def test_the_application_stops_when_the_program_is_ended(tmp_path, demo_file, ended_by, busy):
@@ -191,13 +196,25 @@ def test_the_application_stops_when_the_program_is_ended(tmp_path, demo_file, en
     run.send_signal(ended_by)
     assert run.wait(8) != 0  # sooner than any step gives up by itself
     assert WINDOWS or (tmp_path / "stopped").exists()  # Windows ends a program without asking it, and then its job ends the application
-    with socket.socket() as s:
-        assert s.connect_ex(("127.0.0.1", port)) != 0, "the server still runs"
+    end = time.monotonic() + 5  # Windows needs a moment to end one after the other
+    while serves(port):
+        assert time.monotonic() < end, "the server still runs"
+        time.sleep(0.05)
 
 
 @pytest.mark.parametrize(("raw", "text"), [("Grüße\r\n".encode(), "Grüße\n"), (b"plain", "plain"), (b"\xff\xfe broken", None)])
 def test_every_output_becomes_text(raw, text):
     assert words(raw) == text if text else "broken" in words(raw)
+
+
+def test_the_recording_goes_on_without_the_helper_that_keeps_the_computer_awake(monkeypatch):
+    def missing(*_, **__):
+        raise FileNotFoundError("caffeinate")
+    monkeypatch.setattr(processes.sys, "platform", "darwin")
+    monkeypatch.setattr(processes.subprocess, "Popen", missing)
+    with processes.awake():
+        went_on = True
+    assert went_on
 
 
 def test_a_name_that_windows_keeps_for_itself_gets_another_one(demo_file):

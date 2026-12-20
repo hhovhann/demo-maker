@@ -115,12 +115,16 @@ def words(raw: bytes) -> str:
 def awake():
     """A computer that falls asleep in the middle spoils the recording."""
     if sys.platform == "darwin":
-        helper = subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
+        try:
+            helper = subprocess.Popen(["/usr/bin/caffeinate", "-i", "-w", str(os.getpid())])
+        except OSError:  # only a convenience: a film that does not fit its clock is refused in any case
+            helper = None
         try:
             yield
         finally:
-            helper.terminate()
-            helper.wait()
+            if helper:
+                helper.terminate()
+                helper.wait()
     elif WINDOWS:
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # ES_CONTINUOUS and ES_SYSTEM_REQUIRED
         try:

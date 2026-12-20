@@ -6,8 +6,11 @@ import time
 from pathlib import Path
 
 
-def child(*arguments, **options):
-    subprocess.Popen([sys.executable, __file__, *arguments], **options)
+def child(**options):
+    subprocess.Popen([sys.executable, __file__, "beat"], **options)
+    while not Path("beat").exists():
+        time.sleep(0.02)
+    print("started")
 
 
 def stop_in_order(*_):
@@ -32,15 +35,14 @@ match name:
     case "fence":
         time.sleep(float(rest[0]))
         print("```")
-    case "later":
-        time.sleep(2)
-        Path("alive").touch()
+    case "beat":  # shows that it lives
+        for _ in range(600):
+            Path("beat").write_text(str(time.time()))
+            time.sleep(0.1)
     case "background":  # the child keeps the output open and outlives the command
-        child("later")
-        print("started")
+        child()
     case "leave":  # the child is a server for the next steps
-        child("later", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        print("started")
+        child(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     case "careful":
         signal.signal(signal.SIGTERM, stop_in_order)
         Path("ready").touch()

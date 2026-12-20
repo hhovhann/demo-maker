@@ -38,19 +38,23 @@ def test_what_a_page_answers_cannot_control_the_terminal(capsys, monkeypatch):
     assert capsys.readouterr().err == "demo-maker: one\\x1b[2Ktwo\nthree\n"
 
 
+def lives(folder):
+    before = (folder / "beat").read_text()
+    time.sleep(0.6)
+    return (folder / "beat").read_text() != before
+
+
 def test_nothing_runs_on_after_the_time_limit(tmp_path):
     """The shell ends at once, its child keeps the output open and runs on."""
     with pytest.raises(DemoError, match="did not end"):
-        commands.run("python tool.py background", tmp_path, 1)
-    time.sleep(2.5)  # longer than the child needs, if it still lives
-    assert not (tmp_path / "alive").exists()
+        commands.run("python tool.py background", tmp_path, 3)
+    assert not lives(tmp_path)
 
 
 def test_what_a_step_leaves_behind_ends_with_the_demo(tmp_path, demo_file):
     """A step can start a server for the next ones. After the demo nobody needs it, and it would hold its port."""
     check(demo_file(step("terminal: {run: python tool.py leave, expect: started}")), tmp_path / "out", allow_commands=True)
-    time.sleep(2.5)
-    assert not (tmp_path / "alive").exists()
+    assert not lives(tmp_path)
 
 
 @pytest.mark.skipif(WINDOWS, reason="Windows can ask only a program with a console")
