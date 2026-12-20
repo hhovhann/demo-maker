@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from demo_maker import DemoError, make, media
+from demo_maker import DemoError, film, load, make, media
 
 STEPS = """      - say: A card comes first.
         do: [{card: {title: Hello, lines: [one, two]}}]
@@ -57,6 +57,14 @@ def test_the_film_itself_has_no_waiting(tmp_path, demo_file, kokoro):
     result = make(demo_file(steps, page=page), "video", tmp_path / "out")
     last = grey(result.files["video"], result.seconds - 0.2)
     assert result.seconds < 6 and last[60:660].mean() > 240
+
+
+@pytest.mark.parametrize(("top", "shown"), [
+    ("link: {text: 'Try <it>', url: 'https://a.example/?a=1&b=\"'}", '<a class="next" href="https://a.example/?a=1&amp;b=&quot;">Try &lt;it&gt;</a></div>'),
+    ("", "</video></div>")])
+def test_the_page_of_the_video_says_what_to_do_next(tmp_path, demo_file, top, shown):
+    film.watch_page(load(demo_file("      - say: Hi\n", top)), {"1.1": 0.0}, tmp_path / "a.mp4", tmp_path / "a.html")
+    assert shown in (tmp_path / "a.html").read_text()
 
 
 def test_the_page_to_read_needs_no_voice_and_keeps_the_secret(source, tmp_path):

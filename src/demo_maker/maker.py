@@ -1,5 +1,6 @@
 """From the input to the files. Each output asks only for what it needs: no voice for Markdown, no browser for audio."""
 import json
+import os
 import shutil
 import tempfile
 from collections.abc import Iterable
@@ -168,4 +169,11 @@ def first_use() -> None:
     with tempfile.TemporaryDirectory(prefix="demo-maker-", ignore_cleanup_errors=True) as folder:
         file = Path(folder) / "ready.yaml"
         file.write_text("title: Ready\nscenes: [{title: Ready, steps: [{say: Ready., do: [{card: {title: Ready}}]}]}]\n", encoding="utf-8")
-        make(file, OUTPUTS, Path(folder) / "out")
+        before = os.environ.get("DEMO_MAKER_CLIPS_DIR")
+        os.environ["DEMO_MAKER_CLIPS_DIR"] = str(Path(folder) / "clips")  # no sentence from before: the voice has to speak
+        try:
+            make(file, OUTPUTS, Path(folder) / "out")
+        finally:
+            del os.environ["DEMO_MAKER_CLIPS_DIR"]
+            if before is not None:
+                os.environ["DEMO_MAKER_CLIPS_DIR"] = before

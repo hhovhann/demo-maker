@@ -22,6 +22,7 @@ voice: {name: af_heart, language: en-us, speed: 1.0}
 spoken: {AWS: A W S, SQL: sequel}         # how the voice reads a word; the captions keep the word
 places: {"localhost:8080": The shop}      # the name that viewers see in place of an address
 poster: "2.1"                             # the step whose picture stands for the video: scene.step
+link: {text: Try it, url: "https://example.com"}     # a button below the video on its page: what a viewer should do next
 app:                                      # started before, stopped after; leave it out when the application runs already
   start: docker compose up
   ready: http://localhost:8080/health

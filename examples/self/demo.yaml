@@ -1,75 +1,80 @@
-# demo-maker shows itself. Its commands (sed, grep) are for Mac and Linux. From the folder of the project:
-#   demo-maker check examples/self/demo.yaml --allow-commands
-#   demo-maker make examples/self/demo.yaml --allow-commands --to video audio md
-title: demo-maker
+# How to get demo-maker and how to use it, shown by demo-maker itself.
+# The installation in it is real, so record.sh gives it an empty home folder. Its commands are for Mac and Linux.
+title: How to use demo-maker
 name: demo-maker
-poster: "4.2"
+poster: "2.4"
 places: {github.com: GitHub}
-spoken: {AI: A I, GitHub: Git Hub}
+spoken: {AI: A I, GitHub: Git Hub, uv: U V}
+link: {text: "Try it: the four lines to copy", url: "https://hhovhann.github.io/demo-maker/"}
 
 scenes:
-  - title: The problem
+  - title: What it is
     steps:
-      - say: You built something. Then somebody asks, can you show it to me?
+      - say: You built something, and you want to show it. Demo maker makes the video. You only ask for it.
         do:
-          - card: {title: "Can you show it to me?"}
-      - say: So you write a text, record the screen, speak, and cut. And after the next change, you do it all again.
-        do:
-          - card: {title: A demo is a lot of work, lines: [Write a text, Record the screen, Speak and cut, Do it all again after the next change]}
-
-  - title: The idea
-    steps:
-      - say: Demo maker does this work. You ask your AI agent. The agent writes one small file. And the program plays it, speaks it, and records it.
+          - card: {title: Show what you built, text: "A video with a voice, an audio file, or a page with pictures"}
+      - say: You tell your AI agent what you want to show. The agent writes a small file. And demo maker plays it, speaks it, and records it.
         do:
           - flow: {title: You only ask, boxes: ["You: ask in the chat", "Your AI agent: writes one small file", "demo-maker: plays, speaks, records", "You get: a video, audio, or a page"], highlight: [3]}
-      - say: The skill has an open format. Claude Code, Codex, Gemini and Grok can read it. Any other agent that can run a command can use the program too.
-        do:
-          - card: {title: For every agent, lines: ["Claude Code, Codex, Gemini CLI, Grok: with the skill", "Any other agent with a shell: demo-maker guide", "People, scripts and pipelines: the same program"]}
 
-  - title: How to use it
+  - title: Get it, once
     steps:
-      - say: You install it once. One command for the program, one for the voice, and one that teaches your agents.
+      - say: First, you get it. That takes four lines in a terminal. On a Mac, open the app Terminal. On Windows, open PowerShell.
         do:
-          - card: {title: Once, lines: ["uv tool install git+https://github.com/hhovhann/demo-maker", demo-maker setup, demo-maker skill]}
-      - say: Then you ask, in your own words.
+          - card: {kicker: Before you start, title: Open a terminal, lines: ["Mac: the app Terminal", "Windows: the app PowerShell", "Linux: your terminal"]}
+      - say: Line one installs uv, a small helper that brings everything else. Take the line for your system. Then close the terminal, and open a new one.
         do:
-          - card: {kicker: You write in the chat, title: Make a demo of the todo list, text: "Write two tasks, and finish one. Then show that an empty task is refused."}
+          - card: {kicker: Line 1 of 4, title: The helper, lines: ["Mac and Linux:   curl -LsSf https://astral.sh/uv/install.sh | sh", "Windows:   winget install astral-sh.uv"]}
+      - say: Line two installs demo maker. You do not have to download or clone the project. This line does it.
+        do:
+          - terminal: {run: "uv tool install git+https://github.com/hhovhann/demo-maker", expect: "Installed 1 executable: demo-maker", lines: 6}
+      - say: Line three gets the voice and a browser, and tries everything once. Wait until it says, ready.
+        do:
+          - terminal: {run: demo-maker setup, expect: ready., lines: 8}
+      - say: Line four puts the instructions where your agents look for them. Claude Code, Codex, Gemini and Grok.
+        do:
+          - terminal: {run: demo-maker skill, expect: .claude/skills/demo-maker/SKILL.md}
+      - say: You do not have to remember these lines. They are on the GitHub page, ready to copy.
+        do:
+          - open: https://github.com/hhovhann/demo-maker
+          - scroll: demo-maker setup
+          - expect: demo-maker setup
 
-  - title: A real example
+  - title: Use it, every day
     steps:
-      - say: This is the application, a small todo list.
+      - say: Now go to your own project, and start your agent there, as always. If it was open already, start it again.
         do:
-          - open: ../todo/app/index.html
-          - expect: Nothing to do
-      - say: And this is a part of the file that the agent wrote. What the voice says, and what happens meanwhile.
+          - card: {kicker: In the folder of your project, title: Start your agent, text: "claude, codex, gemini or grok"}
+      - say: And write what you want to see, and what you want to hear.
         do:
-          - terminal: {run: "sed -n '12,24p' ../todo/demo.yaml", expect: Buy milk}
-      - say: First comes a dry run. Every step really happens, and every step has to work.
+          - card: {kicker: You write in the chat, title: Make a demo of this application, text: "Write two tasks, and finish one. Then show that an empty task is refused. Say at the end: thank you for watching."}
+      - say: The agent shows you every sentence and every picture first. Change what you like. Then say yes.
         do:
-          - terminal: {run: demo-maker check ../todo/demo.yaml --out ../../demo-out, expect: "step 3.1: ok"}
+          - card: {title: Nothing is made without your yes, lines: [The agent reads your project, It shows you every sentence and picture, You change what you like, You say yes]}
+      - say: Then the agent makes it, with one command. Here it is for the small todo list from the examples.
+        do:
+          - terminal: {run: demo-maker make ../todo/demo.yaml --to video audio md --out ../../demo-out, expect: todo-list.mp4}
+      - say: And there are your files. This is a picture from the new video. The bar says what is real, and the captions show every word.
+        do:
+          - open: ../../demo-out/todo-list.png
+
+  - title: Can you trust it?
+    steps:
       - say: What if the voice says something that is not true? I claim three tasks, but the page has two. The program stops, and there is no video.
         do:
           - terminal: {run: "cd ../todo && sed 's/2 left/3 left/' demo.yaml | demo-maker check - --out ../../demo-out", expect: "'3 left to do' is not on the page", fails: true}
-      - say: Now the real thing. One command makes the video, the audio, and the page to read.
-        do:
-          - terminal: {run: demo-maker make ../todo/demo.yaml --to video audio md --out ../../demo-out, expect: todo-list.mp4}
 
-  - title: The result
+  - title: Without an agent
     steps:
-      - say: This is a picture from that video. The bar says whether you see the real thing or a drawing, and the captions show every word.
+      - say: You have no agent? Then this line gives you a file to start from. Write your sentences into it, and make the video yourself.
         do:
-          - open: ../../docs/sample/todo-list.png
-      - say: And this is the page to read, with every step and its picture.
-        do:
-          - open: https://github.com/hhovhann/demo-maker/blob/main/docs/sample/todo-list.md
-          - scroll: See it run
-          - expect: Click Add
+          - terminal: {run: "cd ~ && demo-maker init demo.yaml", expect: demo-maker check demo.yaml}
 
   - title: This video
     steps:
-      - say: And the video that you are watching? It was made in the same way. This was the request.
+      - say: This video was made in the same way. This was the request.
         do:
-          - card: {kicker: The real request, title: Make a demo about yourself, text: "“Create the how to use also as a video demo, which would also show what the tool can do.”"}
+          - card: {kicker: The real request, title: Show people what they should do, text: "“Show in the video step by step how to get the project, and how to enable it.”"}
       - say: Claude wrote the file. And here is the sentence that you hear right now.
         do:
           - terminal: {run: "grep -A 2 'hear right now' demo.yaml", expect: hear right now}
@@ -79,9 +84,9 @@ scenes:
 
   - title: Good to know
     steps:
-      - say: The voice is made by the computer, and no text is sent anywhere. It records web pages and terminals, not desktop or phone applications. And it cannot know what is private, so look at a video before you share it.
+      - say: The voice is made by your computer, and no text is sent anywhere. It records web pages and terminals, not desktop or phone applications. And it cannot know what is private, so look at a video before you share it.
         do:
           - card: {title: Good to know, lines: [The voice is made on your own computer, "Web pages and terminals, not desktop or phone applications", Look at every video before you share it]}
-      - say: It is free and open. Ask your agent for a demo.
+      - say: The four lines are below this video, and on GitHub. Ask your agent for a demo.
         do:
-          - card: {title: github.com/hhovhann/demo-maker, text: "Free and open, MIT license"}
+          - card: {title: github.com/hhovhann/demo-maker, text: "Free and open, for Mac, Linux and Windows"}

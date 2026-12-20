@@ -45,7 +45,8 @@ def watch_page(demo: Demo, starts: dict[str, float], film: Path, target: Path) -
     rows = "".join(f'<button data-t="{starts[s.steps[0].id]:.1f}"><b>{int(starts[s.steps[0].id] // 60)}:{int(starts[s.steps[0].id] % 60):02d}</b>'
                    f"{html.escape(s.title)}</button>" for s in demo.scenes)
     page = (ASSETS / "watch.html").read_text(encoding="utf-8")
-    for name, value in {"TITLE": html.escape(demo.title), "VIDEO": html.escape(film.name), "SCENES": rows}.items():
+    link = f'<a class="next" href="{html.escape(demo.link.url)}">{html.escape(demo.link.text)}</a>' if demo.link else ""
+    for name, value in {"LINK": link, "TITLE": html.escape(demo.title), "VIDEO": html.escape(film.name), "SCENES": rows}.items():
         page = page.replace(f"<!-- {name} -->", value)
     target.write_text(page, encoding="utf-8")
 

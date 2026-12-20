@@ -2,17 +2,18 @@
 
 Say to your AI agent: *"make a demo of my application"*. You get a narrated video, an audio track, or a page with pictures.
 
-[![Watch the video: demo-maker shows itself](docs/demo/demo-maker.png)](https://hhovhann.github.io/demo-maker/demo/demo-maker.html)
+[![Watch the video: how to get demo-maker and how to use it](docs/demo/demo-maker.png)](https://hhovhann.github.io/demo-maker/demo/demo-maker.html)
 
-**[Watch the video](https://hhovhann.github.io/demo-maker/demo/demo-maker.html)** (2 minutes, with voice). demo-maker made it about itself: what it does, how to use it, and a real example.
-It was made from [this one file](examples/self/demo.yaml), which an AI agent wrote after a request in the chat. The same run also made [this page to read](docs/demo/demo-maker.md).
+**[Watch the video](https://hhovhann.github.io/demo-maker/demo/demo-maker.html)** (with voice): how to get it and how to use it, step by step. Or take [the page with the lines to copy](https://hhovhann.github.io/demo-maker/).
+
+demo-maker made this video about itself, from [this one file](examples/self/demo.yaml), which an AI agent wrote after a request in the chat. The same run also made [this page to read](docs/demo/demo-maker.md).
 
 - **For every agent.** A skill in the open [Agent Skills](https://agentskills.io) format for Claude Code, Codex, Gemini CLI, Grok and others. Under it is a normal program, so people, scripts and CI can use it too.
 - **Honest.** The demo really runs. It stops when the screen does not show what the voice says.
 - **Private.** The voice is made on your computer. No account, no key, and demo-maker sends nothing anywhere.
 - **Quick to repeat.** Sentences that were spoken before are kept. Only what changed is spoken again.
 
-## Start
+## Get it, once
 
 It works on **Mac, Linux and Windows**. You need one thing, [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings everything else:
 
@@ -20,7 +21,7 @@ It works on **Mac, Linux and Windows**. You need one thing, [uv](https://docs.as
 |---|---|
 | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | `winget install astral-sh.uv` |
 
-Open a new terminal. Then, on every system:
+Close the terminal, and open a new one. Then, on every system:
 
 ```bash
 uv tool install git+https://github.com/hhovhann/demo-maker
@@ -28,9 +29,11 @@ demo-maker setup     # once: downloads the voice (about 350 MB) and a browser, a
 demo-maker skill     # teaches the AI agents on this computer to use it
 ```
 
-No `git` on your computer? Take this address in the first line: `https://github.com/hhovhann/demo-maker/archive/refs/heads/main.zip`
+You do not have to download or clone this project yourself. No `git` on your computer? Take this address in the first line: `https://github.com/hhovhann/demo-maker/archive/refs/heads/main.zip`
 
-Start your agent again, and ask for a demo:
+## Use it, every day
+
+Go to the folder of your own project, start your agent there, and ask for a demo. If the agent was open already, start it again first.
 
 > Make a 2 minute demo of this application. Start with the problem. Then show the login, a new order, and the report. Say at the end: "Thank you for watching."
 
