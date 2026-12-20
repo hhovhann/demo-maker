@@ -1,5 +1,7 @@
 """Small commands for the demos of the tests. They do the same in every shell: python tool.py <name> ..."""
+import http.server
 import signal
+import socketserver
 import subprocess
 import sys
 import time
@@ -35,6 +37,9 @@ match name:
     case "fence":
         time.sleep(float(rest[0]))
         print("```")
+    case "serve":  # not `python -m http.server`: that one asks for the name of the computer first, which takes half a minute on some Macs
+        with socketserver.TCPServer(("127.0.0.1", int(rest[0])), http.server.SimpleHTTPRequestHandler) as server:
+            server.serve_forever()
     case "beat":  # shows that it lives
         for _ in range(600):
             Path("beat").write_text(str(time.time()))

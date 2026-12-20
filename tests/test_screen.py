@@ -112,7 +112,7 @@ def server():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    return App(start=f"python -m http.server {port} --bind 127.0.0.1", ready=f"http://127.0.0.1:{port}/", stop="python tool.py touch stopped", seconds=20)
+    return App(start=f"python tool.py serve {port}", ready=f"http://127.0.0.1:{port}/", stop="python tool.py touch stopped", seconds=20)
 
 
 def test_the_application_runs_for_the_demo_and_not_longer(tmp_path, server):

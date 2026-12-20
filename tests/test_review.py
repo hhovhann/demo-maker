@@ -184,7 +184,7 @@ def test_the_application_stops_when_the_program_is_ended(tmp_path, demo_file, en
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    top = f"app: {{start: python -m http.server {port} --bind 127.0.0.1, ready: 'http://127.0.0.1:{port}/', stop: python tool.py touch stopped}}"
+    top = f"app: {{start: python tool.py serve {port}, ready: 'http://127.0.0.1:{port}/', stop: python tool.py touch stopped}}"
     file = demo_file(step(f"open: 'http://127.0.0.1:{port}/'", "terminal: {run: python tool.py touch begun}", busy), top)
     run = subprocess.Popen([sys.executable, "-m", "demo_maker.cli", "check", str(file), "--allow-commands", "--out", str(tmp_path / "out")],
                            stderr=subprocess.DEVNULL, start_new_session=True, env=os.environ)
