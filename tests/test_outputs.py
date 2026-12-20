@@ -40,16 +40,26 @@ def test_the_video_has_voice_captions_and_no_waiting(source, tmp_path, kokoro):
     assert 'src="test.mp4"' in files["watch"].read_text() and "<!--" not in files["watch"].read_text()
 
 
+def grey(file, second=0.0):
+    """One picture of a film, or a picture, as numbers from 0 (black) to 255 (white)."""
+    run = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", file, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                         capture_output=True, check=True)
+    return np.frombuffer(run.stdout, "uint8").reshape(720, 1280)
+
+
+def test_the_picture_of_the_video_has_its_caption(tmp_path, demo_file, kokoro):
+    result = make(demo_file("      - say: A short sentence.\n        do: [{card: {title: Hello}}]\n"), "video", tmp_path / "out")
+    assert grey(result.files["poster"])[680:712].max() > 200, "the band below the picture is empty"
+
+
 def test_the_film_itself_has_no_waiting(tmp_path, demo_file, kokoro):
     """The page is black for five seconds, then white. With the waiting still in it, the film would end before the white."""
     page = """<style>body{background:#000}</style>
       <script>setTimeout(() => { document.body.style.background = '#fff'; document.body.append('Ready') }, 5000)</script>"""
     steps = "      - say: Hello.\n      - say: It works for a while.\n        do: [{open: page.html}, {press: Shift}, {wait: Ready}]\n"
     result = make(demo_file(steps, page=page), "video", tmp_path / "out")
-    last = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(result.seconds - 0.2), "-i", result.files["video"], "-frames:v", "1",
-                           "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
-    page_only = np.frombuffer(last, "uint8").reshape(720, 1280)[60:660]
-    assert result.seconds < 6 and page_only.mean() > 240
+    last = grey(result.files["video"], result.seconds - 0.2)
+    assert result.seconds < 6 and last[60:660].mean() > 240
 
 
 def test_the_page_to_read_needs_no_voice_and_keeps_the_secret(source, tmp_path):

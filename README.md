@@ -2,9 +2,10 @@
 
 Say to your AI agent: *"make a demo of my application"*. You get a narrated video, an audio track, or a page with pictures.
 
-[![The sample video](docs/sample/todo-list.png)](docs/sample/todo-list.mp4)
+[![Watch the video: demo-maker shows itself](docs/demo/demo-maker.png)](https://hhovhann.github.io/demo-maker/demo/demo-maker.html)
 
-*A picture from the [sample video](docs/sample/todo-list.mp4) (20 seconds, with voice). It was made from [this file](examples/todo/demo.yaml).*
+**[Watch the video](https://hhovhann.github.io/demo-maker/demo/demo-maker.html)** (2 minutes, with voice). demo-maker made it about itself: what it does, how to use it, and a real example.
+It was made from [this one file](examples/self/demo.yaml), which an AI agent wrote after a request in the chat. The same run also made [this page to read](docs/demo/demo-maker.md).
 
 - **For every agent.** A skill in the open [Agent Skills](https://agentskills.io) format for Claude Code, Codex, Gemini CLI, Grok and others. Under it is a normal program, so people, scripts and CI can use it too.
 - **Honest.** The demo really runs. It stops when the screen does not show what the voice says.
@@ -53,7 +54,7 @@ An agent without a shell, like a chat in a browser, cannot use it: a demo needs 
 | "Demo our command-line tool" | A video with a terminal and the real output |
 | "Read these release notes aloud" | `.mp3` |
 
-Look at the samples: [video](docs/sample/todo-list.mp4), [audio](docs/sample/todo-list.mp3), [page](docs/sample/todo-list.md), [data for other programs](docs/sample/todo-list.json).
+A small example, 20 seconds, made from [this file](examples/todo/demo.yaml): [video](https://hhovhann.github.io/demo-maker/sample/todo-list.html), [audio](docs/sample/todo-list.mp3), [page](docs/sample/todo-list.md), [data for other programs](docs/sample/todo-list.json).
 
 ## Without an agent
 
@@ -89,7 +90,7 @@ scenes:
 ```
 
 There are also cards, drawings, a terminal, starting and stopping your application, other voices, and your own recorded voice.
-`demo-maker guide` explains all of it ([the same text here](src/demo_maker/assets/guide.md)). Three examples to copy: [a web page](examples/todo/demo.yaml), [a command line](examples/command-line/demo.yaml), [a text](examples/text/three-habits.md).
+`demo-maker guide` explains all of it ([the same text here](src/demo_maker/assets/guide.md)). Four examples to copy: [the video above](examples/self/demo.yaml), [a web page](examples/todo/demo.yaml), [a command line](examples/command-line/demo.yaml), [a text](examples/text/three-habits.md).
 
 From Python: `from demo_maker import make; make("demo.yaml", to=["video"], out="demo-out")`.
 

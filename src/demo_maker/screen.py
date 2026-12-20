@@ -133,9 +133,11 @@ class Player:
 
     def mark(self, scene: int) -> None:
         """Notes where the viewer is. The bar always says whether this is the real thing or a drawing."""
-        address, shown = urlsplit(self.page.url), self.page.evaluate("() => document.body.dataset.shown || ''")
+        address, shown = urlsplit(self.page.url), self.page.evaluate("() => document.body?.dataset.shown || ''")
         if self.page.url.startswith(STAGE):
             place = ("Terminal", "real output") if shown == "terminal" else ("Explained", "a drawing" if shown == "flow" else "a card")
+        elif address.path.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg")):
+            place = (Path(address.path).name, "a picture")
         else:
             place = (self.demo.places.get(address.netloc) or address.netloc or self.page.title() or Path(address.path).name, "live")
         if not self.result.marks or self.result.marks[-1][1:] != (scene, *place):

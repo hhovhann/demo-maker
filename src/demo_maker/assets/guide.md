@@ -51,6 +51,8 @@ scenes:
 | `flow: {title, boxes: ["Name: what it does", ...], highlight: [2]}` | A drawing: 2 to 5 boxes with lines between them, some of them bright |
 | `terminal: {run, expect, lines, seconds, fails}` | Runs a command and shows its real output. `fails: true` when the command has to fail |
 
+Put a text in quotes when it has `?`, `:`, `,`, `#`, `{` or `[` in it: `card: {title: "Ready?"}`.
+
 `open`, `card`, `flow` and `wait` at the beginning of a step happen before its sentence. The rest happens while it is spoken.
 In place of the made voice, a step can have the recording of a person: `audio: voice/hello.wav`. `say` stays for the captions. Use this for languages that the voice does not speak.
 

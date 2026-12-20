@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from demo_maker import DemoError, check, commands
+from demo_maker import DemoError, check, commands, load, screen, voice
 from demo_maker.demo import App
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
@@ -52,6 +52,15 @@ def test_the_words_on_the_screen_are_enough_to_find_things(tmp_path, demo_file):
 
 def test_text_from_the_demo_file_is_never_html(tmp_path, demo_file):
     check(demo_file(step("card: {title: '<b>Bold</b>', lines: ['<img src=x>']}", "expect: <b>Bold</b>", "wait: <img src=x>")), tmp_path / "out")
+
+
+def test_the_bar_never_calls_a_picture_or_a_drawing_live(tmp_path, demo_file):
+    (tmp_path / "shot.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'/>")
+    steps = "".join(step(a) for a in ("open: page.html", "open: shot.svg", "flow: {boxes: [A, B]}", "card: {title: A}", "terminal: {run: echo hi}"))
+    demo = load(demo_file(steps, page="<p>Hi</p>"))
+    marks = screen.play(demo, voice.estimate(demo), tmp_path, film=False).marks
+    assert [m[2:] for m in marks] == [
+        ("Page", "live"), ("shot.svg", "a picture"), ("Explained", "a drawing"), ("Explained", "a card"), ("Terminal", "real output")]
 
 
 def test_too_much_on_one_card_is_refused(tmp_path, demo_file):

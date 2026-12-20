@@ -1,0 +1,158 @@
+{
+  "title": "demo-maker",
+  "scenes": [
+    {
+      "title": "The problem",
+      "steps": [
+        {
+          "id": "1.1",
+          "say": "You built something. Then somebody asks, can you show it to me?",
+          "start": 0.0,
+          "seconds": 3.18
+        },
+        {
+          "id": "1.2",
+          "say": "So you write a text, record the screen, speak, and cut. And after the next change, you do it all again.",
+          "start": 3.64,
+          "seconds": 6.14
+        }
+      ]
+    },
+    {
+      "title": "The idea",
+      "steps": [
+        {
+          "id": "2.1",
+          "say": "Demo maker does this work. You ask your AI agent. The agent writes one small file. And the program plays it, speaks it, and records it.",
+          "start": 10.75,
+          "seconds": 8.49
+        },
+        {
+          "id": "2.2",
+          "say": "The skill has an open format. Claude Code, Codex, Gemini and Grok can read it. Any other agent that can run a command can use the program too.",
+          "start": 19.7,
+          "seconds": 9.76
+        }
+      ]
+    },
+    {
+      "title": "How to use it",
+      "steps": [
+        {
+          "id": "3.1",
+          "say": "You install it once. One command for the program, one for the voice, and one that teaches your agents.",
+          "start": 30.42,
+          "seconds": 5.95
+        },
+        {
+          "id": "3.2",
+          "say": "Then you ask, in your own words.",
+          "start": 36.83,
+          "seconds": 1.65
+        }
+      ]
+    },
+    {
+      "title": "A real example",
+      "steps": [
+        {
+          "id": "4.1",
+          "say": "This is the application, a small todo list.",
+          "start": 39.45,
+          "seconds": 2.68
+        },
+        {
+          "id": "4.2",
+          "say": "And this is a part of the file that the agent wrote. What the voice says, and what happens meanwhile.",
+          "start": 42.52,
+          "seconds": 5.44
+        },
+        {
+          "id": "4.3",
+          "say": "First comes a dry run. Every step really happens, and every step has to work.",
+          "start": 48.37,
+          "seconds": 4.81
+        },
+        {
+          "id": "4.4",
+          "say": "What if the voice says something that is not true? I claim three tasks, but the page has two. The program stops, and there is no video.",
+          "start": 53.6,
+          "seconds": 7.73
+        },
+        {
+          "id": "4.5",
+          "say": "Now the real thing. One command makes the video, the audio, and the page to read.",
+          "start": 61.76,
+          "seconds": 4.88
+        }
+      ]
+    },
+    {
+      "title": "The result",
+      "steps": [
+        {
+          "id": "5.1",
+          "say": "This is a picture from that video. The bar says whether you see the real thing or a drawing, and the captions show every word.",
+          "start": 67.56,
+          "seconds": 7.24
+        },
+        {
+          "id": "5.2",
+          "say": "And this is the page to read, with every step and its picture.",
+          "start": 76.67,
+          "seconds": 3.5
+        }
+      ]
+    },
+    {
+      "title": "This video",
+      "steps": [
+        {
+          "id": "6.1",
+          "say": "And the video that you are watching? It was made in the same way. This was the request.",
+          "start": 81.13,
+          "seconds": 4.67
+        },
+        {
+          "id": "6.2",
+          "say": "Claude wrote the file. And here is the sentence that you hear right now.",
+          "start": 86.25,
+          "seconds": 3.71
+        },
+        {
+          "id": "6.3",
+          "say": "A person read every sentence first, and said yes. Only then the video was made.",
+          "start": 90.39,
+          "seconds": 4.81
+        }
+      ]
+    },
+    {
+      "title": "Good to know",
+      "steps": [
+        {
+          "id": "7.1",
+          "say": "The voice is made by the computer, and no text is sent anywhere. It records web pages and terminals, not desktop or phone applications. And it cannot know what is private, so look at a video before you share it.",
+          "start": 96.17,
+          "seconds": 12.87
+        },
+        {
+          "id": "7.2",
+          "say": "It is free and open. Ask your agent for a demo.",
+          "start": 109.5,
+          "seconds": 2.94
+        }
+      ]
+    }
+  ],
+  "files": {
+    "video": "demo-maker.mp4",
+    "poster": "demo-maker.png",
+    "srt": "demo-maker.srt",
+    "vtt": "demo-maker.vtt",
+    "watch": "demo-maker.html",
+    "audio": "demo-maker.mp3",
+    "md": "demo-maker.md",
+    "images": "demo-maker-images"
+  }
+}

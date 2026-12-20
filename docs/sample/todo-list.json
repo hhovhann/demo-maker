@@ -18,25 +18,25 @@
         {
           "id": "2.1",
           "say": "I write the first task, and add it.",
-          "start": 4.08,
+          "start": 4.09,
           "seconds": 1.83
         },
         {
           "id": "2.2",
           "say": "Then a second one.",
-          "start": 6.51,
+          "start": 6.54,
           "seconds": 1.11
         },
         {
           "id": "2.3",
           "say": "The milk is done. One task is left.",
-          "start": 8.33,
+          "start": 8.36,
           "seconds": 2.23
         },
         {
           "id": "2.4",
           "say": "And an empty task? The page says no.",
-          "start": 10.94,
+          "start": 10.97,
           "seconds": 2.33
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "3.1",
           "say": "Everything happens in the browser. Nothing is sent anywhere.",
-          "start": 14.17,
+          "start": 14.19,
           "seconds": 3.38
         }
       ]

@@ -82,7 +82,8 @@ class _Run:
         lines = captions.captions(self.demo, self.clips, recording.starts)
         target = self.path("video", "mp4")
         film.video(self.demo, recording, lines, film.sound_track(recording.seconds, self.clips, recording.starts, self.work / "video.wav"), target)
-        film.poster(target, recording.starts[self.demo.poster] + self.clips[self.demo.poster].seconds, self.path("poster", "png"))
+        start, seconds = recording.starts[self.demo.poster], self.clips[self.demo.poster].seconds
+        film.poster(target, start + seconds - min(0.3, seconds / 2), self.path("poster", "png"))  # the step is done, its last caption still stands
         self.path("srt", "srt").write_text(captions.srt(lines), encoding="utf-8")
         self.path("vtt", "vtt").write_text(captions.vtt(lines), encoding="utf-8")
         film.watch_page(self.demo, recording.starts, target, self.path("watch", "html"))
