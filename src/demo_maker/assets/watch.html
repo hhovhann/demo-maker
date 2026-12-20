@@ -6,9 +6,10 @@
   video { width:100%; border-radius:14px; background:#000 } h1 { font-size:26px; margin:0 0 14px }
   button { display:block; width:100%; text-align:left; margin:0 0 6px; padding:10px 12px; font:inherit; color:inherit; background:#131c3a; border:1px solid #33406b; border-radius:10px; cursor:pointer }
   button:hover { border-color:#60a5fa } button.now { background:#1e3a8a; border-color:#60a5fa } button b { color:#b3bddb; margin-right:8px } button:focus-visible { outline:3px solid #fcd34d }
+  .next { display:inline-block; margin:18px 0 0; padding:14px 22px; border-radius:12px; background:#22c55e; color:#052e16; font-weight:700; font-size:18px; text-decoration:none } .next:hover { background:#4ade80 } .next:focus-visible { outline:3px solid #fcd34d; outline-offset:2px }
   @media (max-width:900px) { main { grid-template-columns:1fr } }
 </style></head>
-<body><main><div><h1><!-- TITLE --></h1><video id="v" controls preload="metadata" src="<!-- VIDEO -->"></video></div><nav aria-label="Scenes"><!-- SCENES --></nav></main>
+<body><main><div><h1><!-- TITLE --></h1><video id="v" controls preload="metadata" src="<!-- VIDEO -->"></video><!-- LINK --></div><nav aria-label="Scenes"><!-- SCENES --></nav></main>
 <script>
   const v = document.getElementById('v'), all = [...document.querySelectorAll('button')];
   all.forEach(b => b.onclick = () => { v.currentTime = +b.dataset.t; v.play(); });

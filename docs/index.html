@@ -1,3 +1,60 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>demo-maker</title><meta http-equiv="refresh" content="0; url=demo/demo-maker.html"></head>
-<body><a href="demo/demo-maker.html">Watch the video</a></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>demo-maker: show what you built</title>
+<meta name="description" content="Ask your AI agent for a demo of your application. You get a video with a voice, an audio file, or a page with pictures. Free, for Mac, Linux and Windows.">
+<style>
+  :root { --bg:#0b1124; --panel:#131c3a; --line:#33406b; --ink:#e8ecf8; --dim:#b3bddb; --go:#22c55e }
+  * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif }
+  main { max-width:920px; margin:0 auto; padding:40px 18px 72px } h1 { margin:0; font-size:clamp(32px,6vw,50px); line-height:1.12; letter-spacing:-.02em } h2 { margin:52px 0 6px; font-size:28px }
+  p { margin:10px 0; color:var(--dim); max-width:66ch } a { color:#93c5fd } video { width:100%; margin-top:26px; border-radius:16px; background:#000; display:block }
+  ol { margin:18px 0 0; padding:0; list-style:none; counter-reset:n } li { counter-increment:n; position:relative; margin:0 0 14px; padding:18px 18px 18px 68px; background:var(--panel); border:1px solid var(--line); border-radius:16px }
+  li::before { content:counter(n); position:absolute; left:18px; top:18px; width:34px; height:34px; border-radius:50%; background:#1e3a8a; font-weight:700; line-height:34px; text-align:center }
+  li b { display:block } li span { color:var(--dim); font-size:16px }
+  .copy { display:flex; gap:10px; align-items:stretch; margin-top:10px } .copy small { flex:0 0 100%; color:var(--dim) } .copy + .copy { margin-top:8px }
+  code, .say { flex:1; min-width:0; padding:12px 14px; border-radius:10px; background:#060a17; color:#d1fae5; font:15px/1.5 ui-monospace,Menlo,Consolas,monospace; overflow-wrap:anywhere } .say { font-family:inherit; font-size:17px; color:var(--ink) }
+  button { flex:none; min-width:78px; padding:0 16px; font:inherit; font-size:15px; font-weight:700; color:#052e16; background:var(--go); border:0; border-radius:10px; cursor:pointer } button:hover { background:#4ade80 } button:focus-visible, a:focus-visible { outline:3px solid #fcd34d; outline-offset:2px }
+  .system { display:block; margin-top:10px; font-size:15px; font-weight:600; color:var(--ink) } @media (max-width:560px) { li { padding:62px 14px 16px } .copy { flex-direction:column } button { padding:10px } }
+</style></head>
+<body><main>
+  <h1>Show what you built</h1>
+  <p>Ask your AI agent for a demo of your application. You get a video with a voice, an audio file, or a page with pictures. Free, for Mac, Linux and Windows.</p>
+  <video controls preload="metadata" poster="demo/demo-maker.png" src="demo/demo-maker.mp4"></video>
+  <p><a href="demo/demo-maker.html">The same video with its scenes to click</a> · <a href="demo/demo-maker.audio.srt">all its words</a></p>
+
+  <h2>Get it, once</h2>
+  <p>Open a terminal: on a Mac the app Terminal, on Windows PowerShell. Copy one line after the other. You do not have to download or clone anything yourself.</p>
+  <ol>
+    <li><b>The helper</b><span>uv brings everything else. After it, close the terminal and open a new one.</span>
+      <span class="system">Mac and Linux</span><div class="copy"><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code><button>Copy</button></div>
+      <span class="system">Windows</span><div class="copy"><code>winget install astral-sh.uv</code><button>Copy</button></div></li>
+    <li><b>demo-maker</b><span>No git on your computer? Use the second line.</span>
+      <div class="copy"><code>uv tool install git+https://github.com/hhovhann/demo-maker</code><button>Copy</button></div>
+      <div class="copy"><code>uv tool install https://github.com/hhovhann/demo-maker/archive/refs/heads/main.zip</code><button>Copy</button></div></li>
+    <li><b>The voice and a browser</b><span>About 350 MB, once. It tries everything, and says “ready”.</span><div class="copy"><code>demo-maker setup</code><button>Copy</button></div></li>
+    <li><b>Your agents</b><span>Puts the instructions where Claude Code, Codex, Gemini CLI and Grok look for them.</span><div class="copy"><code>demo-maker skill</code><button>Copy</button></div></li>
+  </ol>
+
+  <h2>Use it, every day</h2>
+  <ol>
+    <li><b>Go to your own project, and start your agent there</b><span>As always. If it was open already, start it again.</span></li>
+    <li><b>Write what you want to see and to hear</b>
+      <div class="copy"><span class="say">Make a 2 minute demo of this application. Start with the problem. Then show the most important thing that a user does. Say at the end: “Thank you for watching.”</span><button>Copy</button></div></li>
+    <li><b>Read what it proposes, and say yes</b><span>It shows you every sentence and every picture first. Nothing is made before your yes.</span></li>
+    <li><b>Look at the video</b><span>It is in the folder <i>demo-out</i>. Look at it before you share it: the program cannot know what is private.</span></li>
+  </ol>
+
+  <h2>Another agent, or none</h2>
+  <p>This sentence works in every agent that can run commands, also without the four lines above:</p>
+  <div class="copy"><span class="say">Install https://github.com/hhovhann/demo-maker as its README says, run demo-maker guide, and make a demo of this project.</span><button>Copy</button></div>
+  <p>Without an agent, <i>demo-maker init</i> gives you a file to start from. <a href="https://github.com/hhovhann/demo-maker#readme">Everything else is on GitHub</a>, also what to do <a href="https://github.com/hhovhann/demo-maker#when-something-does-not-work">when something does not work</a>.</p>
+</main>
+<script>
+  for (const button of document.querySelectorAll('.copy button')) {
+    button.setAttribute('aria-live', 'polite');
+    button.onclick = async () => {
+      const from = button.previousElementSibling;
+      try { await navigator.clipboard.writeText(from.textContent.trim()); button.textContent = 'Copied'; }
+      catch { getSelection().selectAllChildren(from); button.textContent = 'Selected'; }  // the browser allows no copying: the reader can
+      setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+    };
+  }
+</script></body></html>

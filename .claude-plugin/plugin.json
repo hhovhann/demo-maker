@@ -1,6 +1,6 @@
 {
   "name": "demo-maker",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Makes a narrated demo video, an audio track or a Markdown page of an application, a command-line tool, one change or a text",
   "author": { "name": "hhovhann", "url": "https://github.com/hhovhann" },
   "homepage": "https://github.com/hhovhann/demo-maker",

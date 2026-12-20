@@ -66,6 +66,13 @@ class App:
 
 
 @dataclass(frozen=True)
+class Link:
+    """What a viewer can do next: a button below the video on its page."""
+    text: str
+    url: str
+
+
+@dataclass(frozen=True)
 class Demo:
     title: str
     name: str
@@ -76,6 +83,7 @@ class Demo:
     places: dict[str, str] = field(default_factory=dict)  # host -> the name that viewers see
     spoken: dict[str, str] = field(default_factory=dict)  # word -> how the voice reads it
     poster: str = "1.1"
+    link: Link | None = None
 
     @property
     def steps(self) -> list[Step]:
@@ -149,6 +157,7 @@ FIELDS = {
 }
 VOICE = {"name": (_text, False), "language": (_language, False), "speed": (_number, False)}
 APP = {"start": (_text, True), "ready": (_address, True), "stop": (_text, False), "seconds": (_number, False)}
+LINK = {"text": (_text, True), "url": (_address, True)}
 STEP = {"say": (_text, True), "do": (_list_of(lambda action: action), False), "audio": (_text, False)}
 SCENE = {"title": (_text, True), "steps": (_list_of(lambda step: step), True)}
 SLOWEST, FASTEST = 0.5, 2.0  # what Kokoro accepts
@@ -181,7 +190,8 @@ def from_yaml(text: str, path: Path) -> Demo:
         raise DemoError(f"{path.name} is not valid YAML: {e}") from e
     top = _read(data, "the demo file", {
         "title": (_text, True), "name": (_text, False), "poster": (_text, False), "scenes": (_list_of(lambda scene: scene), True),
-        "voice": (lambda v: _voice(v), False), "app": (lambda v: App(**_read(v, "app", APP)), False), "places": (_words, False), "spoken": (_words, False)})
+        "voice": (lambda v: _voice(v), False), "app": (lambda v: App(**_read(v, "app", APP)), False), "link": (lambda v: Link(**_read(v, "link", LINK)), False),
+        "places": (_words, False), "spoken": (_words, False)})
     scenes = tuple(_scene(scene, number, path.parent) for number, scene in enumerate(top["scenes"], 1))
     demo = Demo(**top | {"scenes": scenes, "name": _slug(top.get("name", top["title"])), "folder": path.parent})
     if demo.poster not in {s.id for s in demo.steps}:

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from demo_maker import DemoError, check, cli, load, make, media, processes, voice
+from demo_maker import DemoError, check, cli, load, make, maker, media, processes, voice
 from demo_maker.demo import from_yaml
 from demo_maker.processes import WINDOWS, words
 
@@ -144,7 +144,8 @@ def test_the_starter_works_without_its_comment_signs():
     assert (values["click"], values["press"], values["scroll"], values["wait"]) == ("#save", "Enter", "Prices", "Order received")
 
 
-@pytest.mark.parametrize(("top", "message"), [("voice: {language: english}", "language is one of en-us"), ("app: {start: run, ready: 'localhost:8080'}", "http://")])
+@pytest.mark.parametrize(("top", "message"), [("voice: {language: english}", "language is one of en-us"), ("app: {start: run, ready: 'localhost:8080'}", "http://"),
+                                              ("link: {text: A, url: 'javascript:alert(1)'}", "http://")])
 def test_a_wrong_setting_is_found_before_anything_runs(demo_file, top, message):
     with pytest.raises(DemoError, match=message):
         load(demo_file(CARD, top))
@@ -219,6 +220,15 @@ def test_the_recording_goes_on_without_the_helper_that_keeps_the_computer_awake(
 
 def test_a_name_that_windows_keeps_for_itself_gets_another_one(demo_file):
     assert [load(demo_file(CARD, f"name: {n}")).name for n in ("con", "COM1", "console")] == ["con-demo", "com1-demo", "console"]
+
+
+def test_setup_tries_the_voice_each_time(kokoro, monkeypatch):
+    """Who runs it again has a problem. A sentence that was kept from the first time would say "ready" without any voice."""
+    monkeypatch.setattr(maker, "OUTPUTS", ("audio",))
+    maker.first_use()
+    maker.first_use()
+    assert kokoro.spoken == ["Ready.", "Ready."]
+    assert not voice.kept().exists(), "the folder of the user is not for tests"
 
 
 def test_setup_tries_everything_and_shows_the_progress(tmp_path, kokoro, monkeypatch, capsys):
