@@ -1,6 +1,6 @@
 [project]
 name = "demo-maker"
-version = "0.2.0"
+version = "0.3.0"
 description = "Turns one demo file into a narrated video, an audio track and a Markdown page, and proves that the screen shows what the voice says"
 readme = "README.md"
 license = "MIT"
@@ -11,6 +11,9 @@ dependencies = [
     "soundfile==0.14.0",
     "numpy==2.5.4",
     "pyyaml>=6.0.2,<7",
+    "imageio-ffmpeg==0.8.2",
+    "onnxruntime==1.32.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "onnxruntime==1.23.2; sys_platform == 'darwin' and platform_machine == 'x86_64'",  # the last one for Macs with an Intel processor
 ]
 
 [project.scripts]

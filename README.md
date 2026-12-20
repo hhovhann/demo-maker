@@ -14,13 +14,21 @@ It was made from [this one file](examples/self/demo.yaml), which an AI agent wro
 
 ## Start
 
-You need [uv](https://docs.astral.sh/uv/) and [ffmpeg](https://ffmpeg.org/download.html), on macOS or Linux (on Windows: WSL).
+It works on **Mac, Linux and Windows**. You need one thing, [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings everything else:
+
+| Mac and Linux | Windows |
+|---|---|
+| `curl -LsSf https://astral.sh/uv/install.sh \| sh` | `winget install astral-sh.uv` |
+
+Open a new terminal. Then, on every system:
 
 ```bash
 uv tool install git+https://github.com/hhovhann/demo-maker
-demo-maker setup     # once: downloads the voice (about 350 MB) and a browser
+demo-maker setup     # once: downloads the voice (about 350 MB) and a browser, and tries everything
 demo-maker skill     # teaches the AI agents on this computer to use it
 ```
+
+No `git` on your computer? Take this address in the first line: `https://github.com/hhovhann/demo-maker/archive/refs/heads/main.zip`
 
 Start your agent again, and ask for a demo:
 
@@ -97,7 +105,7 @@ From Python: `from demo_maker import make; make("demo.yaml", to=["video"], out="
 ## Safety
 
 - **Commands:** a demo file can start programs on your computer. demo-maker lists them and refuses, until you read them and add `--allow-commands`. Read a demo file from somebody else like a script: also without that flag, it can open every page and file that you can, and send your `DEMO_` values to a page.
-- **The browser** runs with its sandbox, and the security policy of a page stays on. Some containers and CI machines cannot run the sandbox. There, and only for pages that you trust, set `DEMO_MAKER_NO_SANDBOX=1`.
+- **The browser** runs with its sandbox, and the security policy of a page stays on. Some Linux computers allow no sandbox. There a demo of your own pages (files and `localhost`) goes on without, and says so. For pages from the internet that you trust, set `DEMO_MAKER_NO_SANDBOX=1`.
 - **Secrets:** write `${DEMO_PASSWORD}` in place of a password. It is read from the environment, and only names with `DEMO_` are. Use a password field: text in a normal field can be seen in the video.
 - **Before you share:** look at the video and the pictures. demo-maker writes `~` for your home folder in a terminal, but it cannot know what else is private.
 
@@ -105,10 +113,22 @@ From Python: `from demo_maker import make; make("demo.yaml", to=["video"], out="
 
 - It records web pages and terminals, not desktop or phone applications.
 - The voice speaks English best. Kokoro has voices for some other languages. For the rest, bring your own recording with `audio:`.
-- A demo takes as long to record as it is long. Keep the computer awake meanwhile (on a Mac: `caffeinate -i demo-maker make ...`).
+- A demo takes as long to record as it is long. Nothing else heavy should run meanwhile.
+
+## When something does not work
+
+| What you see | What helps |
+|---|---|
+| Anything strange after the installation | `demo-maker setup` again. It tries everything and says what is missing |
+| `demo-maker` is not found | `uv tool update-shell`, then open a new terminal |
+| A step fails | The message names the step, and `demo-out/<name>-failure.png` shows the screen at that moment |
+| The browser needs some libraries (Linux) | The message has the command to run |
+| You want the newest version | `uv tool upgrade demo-maker` |
+
+Still stuck? [Open an issue](https://github.com/hhovhann/demo-maker/issues) with the message and the output of `demo-maker --version`.
 
 ## Work on it
 
 `uv sync`, `uv run ruff check .`, `uv run pytest`. The rules are in [AGENTS.md](AGENTS.md).
 
-MIT license. It uses, and does not contain: the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice model (Apache 2.0), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT), which brings [phonemizer](https://github.com/bootphon/phonemizer) and [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (both GPL 3), [Playwright](https://playwright.dev) (Apache 2.0) and [ffmpeg](https://ffmpeg.org).
+MIT license. It uses, and does not contain: the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice model (Apache 2.0), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT), which brings [phonemizer](https://github.com/bootphon/phonemizer) and [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (both GPL 3), [Playwright](https://playwright.dev) (Apache 2.0) and [ffmpeg](https://ffmpeg.org) (GPL), which comes with [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg).

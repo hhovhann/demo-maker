@@ -1,4 +1,4 @@
-# demo-maker shows itself. From the folder of the project:
+# demo-maker shows itself. Its commands (sed, grep) are for Mac and Linux. From the folder of the project:
 #   demo-maker check examples/self/demo.yaml --allow-commands
 #   demo-maker make examples/self/demo.yaml --allow-commands --to video audio md
 title: demo-maker

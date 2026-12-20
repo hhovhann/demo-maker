@@ -1,3 +1,8 @@
+import os
+import shutil
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -21,6 +26,8 @@ def own_folders(monkeypatch, tmp_path):
     """No test reads or writes the voice files and the kept sentences of the person who runs it."""
     monkeypatch.setenv("DEMO_MAKER_VOICE_DIR", str(tmp_path / "voice"))
     monkeypatch.setenv("DEMO_MAKER_CLIPS_DIR", str(tmp_path / "clips"))
+    monkeypatch.setenv("PATH", str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])  # `python` in a command is this one
+    shutil.copy(Path(__file__).parent / "tool.py", tmp_path)
 
 
 @pytest.fixture

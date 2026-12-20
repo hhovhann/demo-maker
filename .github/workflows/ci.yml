@@ -6,15 +6,40 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-latest, macos-latest, windows-latest]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: pipx install uv==0.11.32
       - run: uv sync --locked
-      - run: uv run playwright install --with-deps --only-shell chromium
+      - run: uv run playwright install --only-shell chromium
       - run: uv run ruff check .
-      - run: uv run pytest
-        env: {DEMO_MAKER_NO_SANDBOX: "1"}  # this machine allows no sandbox, and the tests open only their own pages
+      - run: uv run pytest --durations=8
+
+  # What a new user does, with the real voice. The result can be downloaded and looked at.
+  first-use:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: pipx install uv==0.11.32
+      - run: uv tool install . && uv tool dir --bin >> "$GITHUB_PATH"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: ~/.cache/demo-maker/voice, key: voice-1, enableCrossOsArchive: true}
+      - run: demo-maker setup
+      - run: demo-maker skill && demo-maker guide > guide.txt
+      - run: demo-maker make examples/todo/demo.yaml --to video audio md --out result
+      - run: demo-maker make examples/command-line/demo.yaml --to video audio md --out result --allow-commands
+      - run: demo-maker make examples/text/three-habits.md --to audio --out result --json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "result-${{ matrix.os }}", path: result, retention-days: 7}

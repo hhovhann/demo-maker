@@ -3,12 +3,12 @@ import os
 import subprocess
 import sys
 import time
-from pathlib import Path
 
 import pytest
 from playwright.sync_api import Error as BrowserError
 
-from demo_maker import DemoError, check, cli, commands, load, make, screen, voice
+from demo_maker import DemoError, check, cli, commands, knowledge, load, make, screen, voice
+from demo_maker.processes import WINDOWS, Command
 
 
 def step(*actions):
@@ -41,17 +41,24 @@ def test_what_a_page_answers_cannot_control_the_terminal(capsys, monkeypatch):
 def test_nothing_runs_on_after_the_time_limit(tmp_path):
     """The shell ends at once, its child keeps the output open and runs on."""
     with pytest.raises(DemoError, match="did not end"):
-        commands.run("(sleep 2; touch alive) & echo started", tmp_path, 0.5)
+        commands.run("python tool.py background", tmp_path, 1)
     time.sleep(2.5)  # longer than the child needs, if it still lives
     assert not (tmp_path / "alive").exists()
 
 
+def test_what_a_step_leaves_behind_ends_with_the_demo(tmp_path, demo_file):
+    """A step can start a server for the next ones. After the demo nobody needs it, and it would hold its port."""
+    check(demo_file(step("terminal: {run: python tool.py leave, expect: started}")), tmp_path / "out", allow_commands=True)
+    time.sleep(2.5)
+    assert not (tmp_path / "alive").exists()
+
+
+@pytest.mark.skipif(WINDOWS, reason="Windows can ask only a program with a console")
 def test_an_application_gets_the_time_to_stop_in_order(tmp_path):
-    app = "trap 'sleep 0.5; touch saved; exit 0' TERM; touch ready; while :; do sleep 0.1; done"
-    process = subprocess.Popen(["/bin/sh", "-c", f"({app}) & wait"], cwd=tmp_path, start_new_session=True)
+    started = Command("python tool.py careful & wait", tmp_path, subprocess.DEVNULL)  # the shell ends at once, its child needs a moment
     while not (tmp_path / "ready").exists():
         time.sleep(0.05)
-    commands._end(process)
+    started.end()
     assert (tmp_path / "saved").exists()
 
 
@@ -67,18 +74,18 @@ def test_only_our_own_pictures_are_replaced(tmp_path, demo_file, run):
     assert len(list(out.glob("*/7.7.png"))) == 1, "the step is gone, its picture is not"
 
 
-def test_a_command_cannot_leave_its_block_in_the_page(tmp_path, demo_file):
-    file = demo_file(step("terminal: {run: \"true '\\n```\\n<img src=x>\\n'\"}"))
-    text = Path(make(file, "md", tmp_path / "out", allow_commands=True).files["md"]).read_text()
-    assert "````console\n$ true '\n```\n<img src=x>\n'\n" in text
+def test_a_command_cannot_leave_its_block_in_the_page(demo_file):
+    recording = screen.Recording(printed={"1.1": [("true '\n```\n<img src=x>\n'", "")]})
+    shown = knowledge._to_do(load(demo_file("      - say: Hi\n")).steps[0], recording)
+    assert shown == ["````console\n$ true '\n```\n<img src=x>\n'\n\n````"]
 
 
 def test_the_checks_stay_when_python_optimises(tmp_path, demo_file):
     """python -O removes every assert, and with it the promise that a failed step makes no demo."""
-    file = demo_file(step("terminal: {run: 'false'}"))
+    file = demo_file(step("terminal: {run: python tool.py fail}"))
     run = subprocess.run([sys.executable, "-O", "-m", "demo_maker.cli", "check", str(file), "--allow-commands", "--out", str(tmp_path / "out")],
                          capture_output=True, text=True)
-    assert (run.returncode, "ended with 1" in run.stderr) == (1, True)
+    assert (run.returncode, "ended with 3" in run.stderr) == (1, True)
 
 
 def test_the_security_policy_of_a_page_stays_on(tmp_path, demo_file):
@@ -92,31 +99,57 @@ def test_the_security_policy_of_a_page_stays_on(tmp_path, demo_file):
 
 
 class Chromium:
-    def __init__(self, error=None):
-        self.error, self.options, self.chromium = error, None, self
+    """A browser that fails as told: with its sandbox, without it, or always."""
 
-    def launch(self, **options):
-        self.options = options
-        if self.error:
-            raise BrowserError(self.error)
+    def __init__(self, with_sandbox=None, without=None):
+        self.errors, self.tried, self.chromium = {True: with_sandbox, False: without}, [], self
+
+    def launch(self, chromium_sandbox):
+        self.tried.append(chromium_sandbox)
+        if self.errors[chromium_sandbox]:
+            raise BrowserError(self.errors[chromium_sandbox])
         return self
 
 
-@pytest.mark.parametrize(("setting", "protected"), [(None, True), ("", True), ("0", True), ("1", False)])
+NO_SANDBOX = "Target closed\nBrowser logs:\n[1:1] FATAL: No usable sandbox! Update your kernel"
+
+
+@pytest.fixture(autouse=True)
+def no_setting(monkeypatch):
+    monkeypatch.delenv("DEMO_MAKER_NO_SANDBOX", raising=False)
+
+
+@pytest.mark.parametrize(("setting", "protected"), [("", True), ("0", True), ("1", False)])
 def test_the_browser_protects_the_computer_unless_told(monkeypatch, setting, protected):
-    monkeypatch.delenv("DEMO_MAKER_NO_SANDBOX", raising=False)
-    if setting is not None:
-        monkeypatch.setenv("DEMO_MAKER_NO_SANDBOX", setting)
-    assert screen.launch(Chromium()).options == {"chromium_sandbox": protected}
+    monkeypatch.setenv("DEMO_MAKER_NO_SANDBOX", setting)
+    assert screen.launch(Chromium()).tried == [protected]
 
 
-@pytest.mark.parametrize(("error", "message"), [("Executable doesn't exist at /x", "Run: demo-maker setup"), ("No usable sandbox!", "DEMO_MAKER_NO_SANDBOX=1")])
-def test_a_browser_that_does_not_start_says_what_to_do(monkeypatch, error, message):
-    monkeypatch.delenv("DEMO_MAKER_NO_SANDBOX", raising=False)
+def test_without_a_sandbox_only_own_pages_are_opened(capsys):
+    assert screen.launch(Chromium(NO_SANDBOX), own_pages=True).tried == [True, False]
+    assert "goes on without" in capsys.readouterr().err
+    with pytest.raises(DemoError, match="pages from the internet(.|\n)*DEMO_MAKER_NO_SANDBOX=1"):
+        screen.launch(Chromium(NO_SANDBOX))
+
+
+@pytest.mark.parametrize(("error", "message"), [
+    ("Executable doesn't exist at /x", "Run: demo-maker setup"), ("Host system is missing dependencies to run browsers.", "install-deps chromium")])
+def test_a_browser_that_does_not_start_says_what_to_do(error, message):
+    browser = Chromium(error)
     with pytest.raises(DemoError, match=message):
-        screen.launch(Chromium(error))
+        screen.launch(browser, own_pages=True)
+    assert browser.tried == [True], "this has nothing to do with the sandbox, so it must stay on"
 
 
+@pytest.mark.parametrize(("target", "own"), [
+    ("app/index.html", True), ("file:///x.html", True), ("http://localhost:8080/a", True), ("http://shop.localhost", True), ("http://127.0.0.1", True),
+    ("http://[::1]:3000", True), ("https://example.com", False), ("http://localhost.evil.example", False), ("http://localhost@evil.example", False),
+    ("http://127.0.0.1.evil.example", False), ("http://192.168.0.9", False)])
+def test_which_pages_are_own_pages(target, own):
+    assert screen.is_own(target) == own
+
+
+@pytest.mark.skipif(WINDOWS, reason="there the folder of a user is closed to the others anyway")
 def test_kept_sentences_are_for_the_user_alone(demo_file, kokoro):
     voice.speak(load(demo_file("      - say: Not public yet.\n")))
     assert os.stat(voice.kept()).st_mode & 0o077 == 0

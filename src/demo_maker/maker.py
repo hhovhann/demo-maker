@@ -32,13 +32,11 @@ def make(source: str | Path, to: Iterable[str] = ("video",), out: str | Path = "
     demo = load(source)
     if wanted & {"video", "md"}:
         commands.allow(demo, allow_commands)
-    if wanted & {"video", "audio"}:
-        need_ffmpeg()
     out = Path(out).expanduser().resolve()
     _spare(demo, source, out, wanted)
     out.mkdir(parents=True, exist_ok=True)
     clips = voice.speak(demo) if wanted & {"video", "audio"} else voice.estimate(demo)
-    with tempfile.TemporaryDirectory(prefix="demo-maker-") as work:
+    with tempfile.TemporaryDirectory(prefix="demo-maker-", ignore_cleanup_errors=True) as work:
         return _Run(demo, clips, out, Path(work)).make(wanted)
 
 
@@ -48,7 +46,7 @@ def check(source: str | Path, out: str | Path = "demo-out", allow_commands: bool
     commands.allow(demo, allow_commands)
     out, clips = Path(out).expanduser().resolve(), voice.estimate(demo)
     pictures = knowledge.picture_folder(out / f"{demo.name}-check")
-    with tempfile.TemporaryDirectory(prefix="demo-maker-") as work:
+    with tempfile.TemporaryDirectory(prefix="demo-maker-", ignore_cleanup_errors=True) as work:
         recording = _play(demo, clips, Path(work), out, film=False)
         for picture in recording.pictures.values():
             shutil.copy(picture, pictures)
@@ -165,6 +163,9 @@ def _play(demo: Demo, clips: dict[str, voice.Clip], work: Path, out: Path, film:
         raise
 
 
-def need_ffmpeg() -> None:
-    if missing := [t for t in ("ffmpeg", "ffprobe") if not shutil.which(t)]:
-        raise DemoError(f"{' and '.join(missing)} not found. Install ffmpeg: https://ffmpeg.org/download.html")
+def first_use() -> None:
+    """Makes a tiny demo with everything in it. When this works, everything works."""
+    with tempfile.TemporaryDirectory(prefix="demo-maker-", ignore_cleanup_errors=True) as folder:
+        file = Path(folder) / "ready.yaml"
+        file.write_text("title: Ready\nscenes: [{title: Ready, steps: [{say: Ready., do: [{card: {title: Ready}}]}]}]\n", encoding="utf-8")
+        make(file, OUTPUTS, Path(folder) / "out")

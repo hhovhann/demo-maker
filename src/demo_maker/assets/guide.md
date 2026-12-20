@@ -54,6 +54,9 @@ scenes:
 
 Put a text in quotes when it has `?`, `:`, `,`, `#`, `{` or `[` in it: `card: {title: "Ready?"}`.
 
+Commands run in the shell of the computer: `sh` on Mac and Linux, `cmd` on Windows. For a demo that others run too, use commands that are the same in both, like `git`, `npm` or the tool itself.
+What a step leaves running, like a server, ends with the demo.
+
 `open`, `card`, `flow` and `wait` at the beginning of a step happen before its sentence. The rest happens while it is spoken.
 The voice speaks `en-us`, `en-gb`, `es`, `fr-fr`, `hi`, `it`, `pt-br`, `ja` and `cmn`. Each language has its own voices.
 In place of the made voice, a step can have the recording of a person: `audio: voice/hello.wav`. `say` stays for the captions. Use this for languages that the voice does not speak.

@@ -74,7 +74,8 @@ def test_a_page_that_never_stands_still_does_not_stop_the_program(reads):
 
 def test_the_command_is_no_proof_for_its_output(tmp_path, demo_file, monkeypatch):
     monkeypatch.setattr("demo_maker.screen.PATIENCE", 1)
-    for proof in ("- terminal: {run: \"true 'all passed'\", expect: all passed}", "- terminal: {run: \"true 'all passed'\"}\n          - expect: all passed"):
+    command = "python tool.py quiet all passed"
+    for proof in (f"- terminal: {{run: {command}, expect: all passed}}", f"- terminal: {{run: {command}}}\n          - expect: all passed"):
         with pytest.raises(DemoError, match="'all passed' is not on the page"):
             check(demo_file(f"      - say: Look\n        do:\n          {proof}\n"), tmp_path / "out", allow_commands=True)
 

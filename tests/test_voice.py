@@ -58,7 +58,7 @@ def test_without_the_voice_files_the_message_says_what_to_do(demo_file):
 
 
 def test_a_download_that_is_not_the_voice_is_deleted(monkeypatch):
-    monkeypatch.setattr(voice.urllib.request, "urlretrieve", lambda url, target: target.write_bytes(b"something else"))
+    monkeypatch.setattr(voice.urllib.request, "urlretrieve", lambda url, target, _: target.write_bytes(b"something else"))
     with pytest.raises(DemoError, match="not the expected file"):
         voice.download()
     assert list(voice.folder().iterdir()) == []

@@ -253,7 +253,8 @@ def _read(data: Any, where: str, fields: dict[str, tuple[Callable, bool]]) -> di
 
 def _slug(text: str) -> str:
     """A file name. Nothing in it can lead out of the output folder."""
-    return re.sub(r"[^\w]+", "-", text.lower()).strip("-_")[:60] or "demo"
+    name = re.sub(r"[^\w]+", "-", text.lower()).strip("-_")[:60] or "demo"
+    return f"{name}-demo" if re.fullmatch(r"con|prn|aux|nul|com\d|lpt\d", name) else name  # Windows keeps these names for itself
 
 
 # ---------------------------------------------------------------- plain text: headings are scenes, paragraphs and lists are steps
