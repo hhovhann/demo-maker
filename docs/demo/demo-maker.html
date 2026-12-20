@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>demo-maker</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How to use demo-maker</title>
 <style>
   body { margin:0; background:#0b1124; color:#e8ecf8; font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif }
   main { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; max-width:1500px; margin:0 auto; padding:24px }
   video { width:100%; border-radius:14px; background:#000 } h1 { font-size:26px; margin:0 0 14px }
   button { display:block; width:100%; text-align:left; margin:0 0 6px; padding:10px 12px; font:inherit; color:inherit; background:#131c3a; border:1px solid #33406b; border-radius:10px; cursor:pointer }
   button:hover { border-color:#60a5fa } button.now { background:#1e3a8a; border-color:#60a5fa } button b { color:#b3bddb; margin-right:8px } button:focus-visible { outline:3px solid #fcd34d }
+  .next { display:inline-block; margin:18px 0 0; padding:14px 22px; border-radius:12px; background:#22c55e; color:#052e16; font-weight:700; font-size:18px; text-decoration:none } .next:hover { background:#4ade80 } .next:focus-visible { outline:3px solid #fcd34d; outline-offset:2px }
   @media (max-width:900px) { main { grid-template-columns:1fr } }
 </style></head>
-<body><main><div><h1>demo-maker</h1><video id="v" controls preload="metadata" src="demo-maker.mp4"></video></div><nav aria-label="Scenes"><button data-t="0.0"><b>0:00</b>The problem</button><button data-t="10.7"><b>0:10</b>The idea</button><button data-t="30.4"><b>0:30</b>How to use it</button><button data-t="39.4"><b>0:39</b>A real example</button><button data-t="67.6"><b>1:07</b>The result</button><button data-t="81.1"><b>1:21</b>This video</button><button data-t="96.2"><b>1:36</b>Good to know</button></nav></main>
+<body><main><div><h1>How to use demo-maker</h1><video id="v" controls preload="metadata" src="demo-maker.mp4"></video><a class="next" href="https://hhovhann.github.io/demo-maker/">Try it: the four lines to copy</a></div><nav aria-label="Scenes"><button data-t="0.0"><b>0:00</b>What it is</button><button data-t="14.4"><b>0:14</b>Get it, once</button><button data-t="57.5"><b>0:57</b>Use it, every day</button><button data-t="87.5"><b>1:27</b>Can you trust it?</button><button data-t="96.2"><b>1:36</b>Without an agent</button><button data-t="104.4"><b>1:44</b>This video</button><button data-t="118.0"><b>1:58</b>Good to know</button></nav></main>
 <script>
   const v = document.getElementById('v'), all = [...document.querySelectorAll('button')];
   all.forEach(b => b.onclick = () => { v.currentTime = +b.dataset.t; v.play(); });
